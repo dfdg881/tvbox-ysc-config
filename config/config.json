@@ -10,7 +10,7 @@
   "max_run_seconds": 780,
   "exclude": {
     "mode": "skip",
-    "names": [星微],
+    "names": ["星微"],
     "urls": [],
     "keywords": []
   }
