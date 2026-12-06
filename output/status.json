@@ -1,12 +1,22 @@
 {
-  "updated_at": "2026-12-06 22:30:13",
+  "updated_at": "2026-12-06 23:14:05",
   "page_url": "https://yinghezhinan.com/yingshicang-jiekou/",
   "repo": "dfdg881/tvbox-ysc-config",
   "scraped": 26,
   "attempted": 22,
-  "ok": 17,
-  "sources_merged": 21,
-  "total_sites": 964,
+  "ok": 16,
+  "sources_merged": 20,
+  "total_sites": 937,
+  "exclude": {
+    "mode": "skip",
+    "names": [
+      "星微"
+    ],
+    "urls": [],
+    "keywords": [],
+    "skipped": 1,
+    "no_merge": 0
+  },
   "sources": [
     {
       "id": "src-ca8b1418",
@@ -19,7 +29,8 @@
       "ok": false,
       "cached": false,
       "sites": 0,
-      "error": "返回十六进制加密数据，不是明文配置"
+      "error": "返回十六进制加密数据，不是明文配置",
+      "excluded": null
     },
     {
       "id": "src-556990f8",
@@ -28,11 +39,12 @@
       "thanks": "🎖️ 由硬友 厉飞雨 热心分享",
       "url": "https://7337.kstore.vip/xw/测试勿传",
       "hidden": false,
-      "kind": "single",
-      "ok": true,
+      "kind": null,
+      "ok": false,
       "cached": false,
-      "sites": 80,
-      "error": null
+      "sites": 0,
+      "error": "按配置排除（名称=星微）",
+      "excluded": "skip"
     },
     {
       "id": "easytv-189a10c2",
@@ -45,7 +57,8 @@
       "ok": true,
       "cached": false,
       "sites": 124,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-796681b9",
@@ -58,7 +71,8 @@
       "ok": true,
       "cached": false,
       "sites": 104,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-b55d0228",
@@ -71,7 +85,8 @@
       "ok": true,
       "cached": false,
       "sites": 104,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-22517714",
@@ -84,7 +99,8 @@
       "ok": true,
       "cached": false,
       "sites": 106,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-941960c4",
@@ -97,7 +113,8 @@
       "ok": true,
       "cached": false,
       "sites": 77,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-1d1c809e",
@@ -110,7 +127,8 @@
       "ok": true,
       "cached": false,
       "sites": 86,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-8f7dc447",
@@ -123,7 +141,8 @@
       "ok": true,
       "cached": false,
       "sites": 187,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-a04c6805",
@@ -136,7 +155,8 @@
       "ok": true,
       "cached": false,
       "sites": 42,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-2da8f8e5",
@@ -149,7 +169,8 @@
       "ok": true,
       "cached": false,
       "sites": 34,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-55900c62",
@@ -162,7 +183,8 @@
       "ok": true,
       "cached": false,
       "sites": 30,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-5044dc92",
@@ -175,7 +197,8 @@
       "ok": true,
       "cached": false,
       "sites": 50,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-31516d60",
@@ -188,7 +211,8 @@
       "ok": false,
       "cached": false,
       "sites": 0,
-      "error": "456 Client Error:  for url: http://yc.wya6.cn/wykj.php"
+      "error": "456 Client Error:  for url: http://yc.wya6.cn/wykj.php",
+      "excluded": null
     },
     {
       "id": "src-85cb4d6b",
@@ -201,7 +225,8 @@
       "ok": false,
       "cached": false,
       "sites": 0,
-      "error": "456 Client Error:  for url: https://yc.wya6.cn/wyxs.php"
+      "error": "456 Client Error:  for url: https://yc.wya6.cn/wyxs.php",
+      "excluded": null
     },
     {
       "id": "src-b06f546a",
@@ -214,7 +239,8 @@
       "ok": true,
       "cached": false,
       "sites": 37,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-15ad925a",
@@ -227,7 +253,8 @@
       "ok": true,
       "cached": false,
       "sites": 98,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-c109b72d",
@@ -240,7 +267,8 @@
       "ok": true,
       "cached": false,
       "sites": 54,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-abbe812c",
@@ -249,11 +277,12 @@
       "thanks": "🎖️ 由硬友 厉飞雨 热心分享",
       "url": "https://xn--cnq85d.52011.top/a?id=1",
       "hidden": false,
-      "kind": null,
+      "kind": "multi-expanded",
       "ok": false,
       "cached": false,
       "sites": 0,
-      "error": "HTTPSConnectionPool(host='xn--cnq85d.52011.top', port=443): Max retries exceeded with url: /a?id=1 (Caused by NameResolutionError(\"HTTPSConnection(host='xn--cnq85d.52011.top', port=443): Failed to res"
+      "error": "多仓展开后没有可用子仓",
+      "excluded": null
     },
     {
       "id": "0619-17b124da",
@@ -266,7 +295,8 @@
       "ok": false,
       "cached": false,
       "sites": 0,
-      "error": "401 Client Error:  for url: https://15487.kstore.space/0619%E5%A4%9A%E7%BA%BF.txt"
+      "error": "401 Client Error:  for url: https://15487.kstore.space/0619%E5%A4%9A%E7%BA%BF.txt",
+      "excluded": null
     },
     {
       "id": "src-ae7cc132",
@@ -279,7 +309,8 @@
       "ok": true,
       "cached": false,
       "sites": 60,
-      "error": null
+      "error": null,
+      "excluded": null
     },
     {
       "id": "src-2d614f58",
@@ -292,7 +323,8 @@
       "ok": true,
       "cached": false,
       "sites": 209,
-      "error": null
+      "error": null,
+      "excluded": null
     }
   ]
 }

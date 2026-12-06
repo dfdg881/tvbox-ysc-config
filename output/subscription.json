@@ -1,10 +1,6 @@
 {
   "urls": [
     {
-      "name": "星微",
-      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-556990f8.json"
-    },
-    {
       "name": "easytv",
       "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/easytv-189a10c2.json"
     },

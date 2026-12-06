@@ -12,12 +12,12 @@
 ## 一、源可用性状态
 
 <!-- STATUS_START -->
-> 🔄 最近更新：2026-12-06 22:30:13（北京时间） · 可用 **17/22** · 聚合站点 **964** 个
+> 🔄 最近更新：2026-12-06 23:14:05（北京时间） · 可用 **16/22** · 聚合站点 **937** 个
 
 | 接口名称 | 类型 | 状态 | 地址 |
 | --- | --- | --- | --- |
 | 小虎斑 | - | ❌ 失效 | `http://hb.小虎斑.site:25252/仅供测试` |
-| 星微 | 单仓 | ✅ 可用 | `https://7337.kstore.vip/xw/测试勿传` |
+| 星微 | - | 🚫 已排除 | `https://7337.kstore.vip/xw/测试勿传` |
 | easytv | 单仓 | ✅ 可用 | `https://15318.kstore.space/easytv.jpg` |
 | 摸鱼儿 | 单仓 | ✅ 可用 | `http://fish.y456y.com` |
 | 摸鱼儿-备选 | 单仓 | ✅ 可用 | `https://6800.kstore.vip/fish.json` |
@@ -34,7 +34,7 @@
 | 菜妮丝 | 单仓 | ✅ 可用 | `https://tv.xn--yhqu5zs87a.top` |
 | 王二小 | 单仓 | ✅ 可用 | `https://9280.kstore.vip/newwex.json` |
 | 小盒子 | 单仓 | ✅ 可用 | `http://xhztv.top/xhz` |
-| 八仙多仓 | - | ❌ 失效 | `https://xn--cnq85d.52011.top/a?id=1` |
+| 八仙多仓 | 多仓→单仓 | ❌ 失效 | `https://xn--cnq85d.52011.top/a?id=1` |
 | 0619多线 | - | ❌ 失效 | `https://15487.kstore.space/0619%E5%A4%9A%E7%BA%BF.txt` |
 | 挺好多仓 | 多仓→单仓 | ✅ 可用 | `http://ztha.top/TVBox/GYCK.json` |
 | 小盒子多仓 | 多仓→单仓 | ✅ 可用 | `http://xhztv.top/dc` |
