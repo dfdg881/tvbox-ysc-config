@@ -1,58 +1,80 @@
 name: Auto Update TVBox Configs
 
-# 注意：GitHub Actions 的 on 字段需加引号，避免被部分 YAML 解析器当作布尔值
+# 说明：on 加引号，避免被部分 YAML 解析器当成布尔值 true
 "on":
-  # 定时触发：每天 02:00 和 14:00（UTC）自动更新
+  # 每 6 小时跑一次（UTC，对应北京时间 09/15/21/03 点附近）
   schedule:
-    - cron: "0 2,14 * * *"
-  # 支持在 GitHub Actions 页面手动触发
+    - cron: "0 1,7,13,19 * * *"
+  # 手动触发
   workflow_dispatch:
-  # 修改配置或脚本后 push 时触发（仅监听 config/scripts，避免自动提交 output/ 引发死循环）
+  # 改了脚本或配置就顺手跑一次（只监听这几个路径，避免自动提交 output 触发死循环）
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
-      - "config/**"
       - "scripts/**"
+      - "config/**"
       - "requirements.txt"
+      - ".github/workflows/**"
 
-# 赋予 GITHUB_TOKEN 写仓库权限，用于把更新结果提交回仓库
+# 需要写权限，把抓取结果提交回仓库
 permissions:
   contents: write
+
+concurrency:
+  group: update-tvbox
+  cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    concurrency:
-      group: auto-update
-      cancel-in-progress: false
+    timeout-minutes: 20
 
     steps:
-      - name: Checkout repository
+      - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: 安装 Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
 
-      - name: Install dependencies
+      - name: 安装依赖
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run update script
+      - name: 抓取并聚合
+        # 单个源失败不影响整体；只有"一个都抓不到"才会非 0 退出
         run: python scripts/update.py
 
-      - name: Commit and push changes
+      - name: 上传产物（便于排查）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvbox-output
+          path: output/
+          retention-days: 7
+
+      - name: 提交变更
         run: |
-          git config --local user.name "github-actions[bot]"
-          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "::notice::没有内容变化，跳过提交"
-          else
-            git commit -m "chore: 自动更新影视仓配置 $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
-            git push origin main
-            echo "::notice::配置已更新并推送到 main 分支"
+            echo "::notice::内容没有变化，跳过提交"
+            exit 0
           fi
+          git commit -m "chore: 自动更新影视仓聚合配置 $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')"
+          # 并发/手动推送可能造成非快进，rebase 后再推一次
+          for i in 1 2 3; do
+            if git push; then
+              echo "::notice::已推送更新"
+              exit 0
+            fi
+            echo "推送失败，第 $i 次重试前先 rebase"
+            git pull --rebase --autostash origin main || true
+            sleep 3
+          done
+          echo "::error::推送失败，请检查分支保护规则"
+          exit 1
