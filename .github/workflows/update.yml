@@ -4,7 +4,7 @@ name: Auto Update TVBox Configs
 "on":
   # 每 6 小时跑一次（UTC，对应北京时间 09/15/21/03 点附近）
   schedule:
-    - cron: "0 1,7,13,19 * * *"
+    - cron: "0 1,7,13,19 */3 * *"
   # 手动触发
   workflow_dispatch:
   # 改了脚本或配置就顺手跑一次（只监听这几个路径，避免自动提交 output 触发死循环）
