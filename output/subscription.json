@@ -1,0 +1,72 @@
+{
+  "urls": [
+    {
+      "name": "星微",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-556990f8.json"
+    },
+    {
+      "name": "easytv",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/easytv-189a10c2.json"
+    },
+    {
+      "name": "摸鱼儿",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-796681b9.json"
+    },
+    {
+      "name": "摸鱼儿-备选",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-b55d0228.json"
+    },
+    {
+      "name": "欧歌",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-22517714.json"
+    },
+    {
+      "name": "宝盒",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-941960c4.json"
+    },
+    {
+      "name": "嗷呜",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-1d1c809e.json"
+    },
+    {
+      "name": "安忆",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-8f7dc447.json"
+    },
+    {
+      "name": "半糖仙人",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-a04c6805.json"
+    },
+    {
+      "name": "二月红",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-2da8f8e5.json"
+    },
+    {
+      "name": "少儿频道",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-55900c62.json"
+    },
+    {
+      "name": "饭太硬",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-5044dc92.json"
+    },
+    {
+      "name": "菜妮丝",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-b06f546a.json"
+    },
+    {
+      "name": "王二小",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-15ad925a.json"
+    },
+    {
+      "name": "小盒子",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-c109b72d.json"
+    },
+    {
+      "name": "挺好多仓",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-ae7cc132.json"
+    },
+    {
+      "name": "小盒子多仓",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-2d614f58.json"
+    }
+  ]
+}

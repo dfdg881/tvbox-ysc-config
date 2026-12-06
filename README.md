@@ -12,20 +12,32 @@
 ## 一、源可用性状态
 
 <!-- STATUS_START -->
-> 🔄 最近更新：2026-12-06 17:53:39（北京时间） · 成功 **9/10** 个源
+> 🔄 最近更新：2026-12-06 22:30:13（北京时间） · 可用 **17/22** · 聚合站点 **964** 个
 
-| 配置源 | 状态 | 使用地址 |
-| --- | --- | --- |
-| 肥猫 | ✅ 成功 | `https://6296.kstore.vip/facat.json` |
-| 饭太硬 | ❌ 失败 | HTTPConnectionPool(host='www.xn--sss604efuw.xyz', port=80... |
-| 王二小 | ✅ 成功 | `https://d.kstore.dev/download/9280/wex.json` |
-| 老刘备 | ✅ 成功 | `https://raw.liucn.cc/box/m.json` |
-| 小马 | ✅ 成功 | `https://szyyds.cn/tv/x.json` |
-| 讴歌 | 📦 缓存 | 上次成功配置（本次更新未抓到，沿用缓存） |
-| 4K小盒子 | ✅ 成功 | `http://xhztv.top/4k.json` |
-| 小盒子单仓 | ✅ 成功 | `http://xhztv.top/xhz` |
-| 拾光多仓 | ✅ 成功 | `http://xmbjm.fh4u.org/dc.txt` |
-| 挺好分享多仓 | ✅ 成功 | `http://ztha.top/TVBox/GYCK.json` |
+| 接口名称 | 类型 | 状态 | 地址 |
+| --- | --- | --- | --- |
+| 小虎斑 | - | ❌ 失效 | `http://hb.小虎斑.site:25252/仅供测试` |
+| 星微 | 单仓 | ✅ 可用 | `https://7337.kstore.vip/xw/测试勿传` |
+| easytv | 单仓 | ✅ 可用 | `https://15318.kstore.space/easytv.jpg` |
+| 摸鱼儿 | 单仓 | ✅ 可用 | `http://fish.y456y.com` |
+| 摸鱼儿-备选 | 单仓 | ✅ 可用 | `https://6800.kstore.vip/fish.json` |
+| 欧歌 | 单仓 | ✅ 可用 | `https://play.iptv365.org/欧歌/api.json` |
+| 宝盒 | 单仓 | ✅ 可用 | `http://宝盒接口.top` |
+| 嗷呜 | 单仓 | ✅ 可用 | `http://itv666.cc/aowu/config.webp` |
+| 安忆 | 单仓 | ✅ 可用 | `https://cnb.cool/ayrjk/tvbox/-/git/raw/main/api.json` |
+| 半糖仙人 | 单仓 | ✅ 可用 | `https://gh-proxy.org/https://raw.githubusercontent.com/ph...` |
+| 二月红 | 单仓 | ✅ 可用 | `https://700sjro44343.vicp.fun/eggp/0211/tv.json` |
+| 少儿频道 | 单仓 | ✅ 可用 | `https://jihulab.com/ymz1231/xymz/-/raw/main/ymshaoer` |
+| 饭太硬 | 单仓 | ✅ 可用 | `http://www.饭太硬.net/tv` |
+| 无意云 | - | ❌ 失效 | `http://yc.wya6.cn/wykj.php` |
+| 无意云（备用） | - | ❌ 失效 | `https://yc.wya6.cn/wyxs.php` |
+| 菜妮丝 | 单仓 | ✅ 可用 | `https://tv.xn--yhqu5zs87a.top` |
+| 王二小 | 单仓 | ✅ 可用 | `https://9280.kstore.vip/newwex.json` |
+| 小盒子 | 单仓 | ✅ 可用 | `http://xhztv.top/xhz` |
+| 八仙多仓 | - | ❌ 失效 | `https://xn--cnq85d.52011.top/a?id=1` |
+| 0619多线 | - | ❌ 失效 | `https://15487.kstore.space/0619%E5%A4%9A%E7%BA%BF.txt` |
+| 挺好多仓 | 多仓→单仓 | ✅ 可用 | `http://ztha.top/TVBox/GYCK.json` |
+| 小盒子多仓 | 多仓→单仓 | ✅ 可用 | `http://xhztv.top/dc` |
 <!-- STATUS_END -->
 
 ## 二、仓库结构
