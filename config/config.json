@@ -1,0 +1,11 @@
+{
+  "page_url": "https://yinghezhinan.com/yingshicang-jiekou/",
+  "include_hidden": false,
+  "expand_multi": true,
+  "max_sub_repos": 12,
+  "max_sites": 1200,
+  "timeout": 15,
+  "retries": 2,
+  "delay": 1.0,
+  "max_run_seconds": 780
+}
