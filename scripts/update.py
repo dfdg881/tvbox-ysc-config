@@ -23,7 +23,17 @@
   RAW_BASE                   自定义 raw 前缀，默认 https://raw.githubusercontent.com/<repo>/main
   PAGE_URL                   覆盖配置里的抓取页面
   INCLUDE_HIDDEN             1/true 时也抓取页面中被隐藏（display:none）的条目
+  EXCLUDE_NAMES              排除的接口名称，逗号分隔
+  EXCLUDE_URLS               排除的地址片段，逗号分隔
+  EXCLUDE_KEYWORDS           排除的关键词（名称/描述/地址模糊匹配）
+  EXCLUDE_MODE               skip（默认，完全不抓）/ no_merge（抓取但不合并进单仓）
+  MAX_RUN_SECONDS            单次运行时间预算
   max_sites 等参数见 config/config.json
+
+排除源也可以不改配置、直接在命令行给：
+  python scripts/update.py --exclude 小虎斑,宝盒
+  python scripts/update.py --exclude 菜妮丝 --exclude-mode no_merge
+  python scripts/update.py --exclude-url kstore.vip
 """
 
 from __future__ import annotations
@@ -662,7 +672,11 @@ def update_readme(status: dict) -> None:
         "| --- | --- | --- | --- |",
     ]
     for s in status["sources"]:
-        if s.get("hidden"):
+        if s.get("excluded") == "skip":
+            flag = "🚫 已排除"
+        elif s.get("excluded") == "no_merge":
+            flag = "➖ 不合并"
+        elif s.get("hidden"):
             flag = "🙈 隐藏"
         elif s.get("cached"):
             flag = "📦 缓存"
@@ -686,15 +700,92 @@ def update_readme(status: dict) -> None:
 
 
 # --------------------------------------------------------------------------- #
+# 4. 排除规则
+# --------------------------------------------------------------------------- #
+def _as_list(*vals) -> list[str]:
+    """把 "a,b" / ["a","b"] / None 统一成去空白的字符串列表。"""
+    out: list[str] = []
+    for v in vals:
+        if isinstance(v, str):
+            out += [x.strip() for x in v.replace("，", ",").split(",") if x.strip()]
+        elif isinstance(v, (list, tuple)):
+            out += [str(x).strip() for x in v if str(x).strip()]
+    return out
+
+
+def load_exclude(cfg: dict, args=None) -> dict:
+    """读取排除清单。优先级：命令行参数 > 环境变量 > config/config.json。"""
+    ex = cfg.get("exclude") or {}
+    if isinstance(ex, list):  # 允许简写成 ["源A","源B"]
+        ex = {"names": ex}
+
+    mode = (getattr(args, "exclude_mode", None) or os.environ.get("EXCLUDE_MODE")
+            or ex.get("mode") or "skip").strip().lower()
+    if mode not in ("skip", "no_merge"):
+        log(f"!! 未知的 exclude 模式 {mode}，回退为 skip")
+        mode = "skip"
+
+    return {
+        "mode": mode,
+        "names": _as_list(ex.get("names"), os.environ.get("EXCLUDE_NAMES"),
+                          getattr(args, "exclude", None)),
+        "urls": _as_list(ex.get("urls"), os.environ.get("EXCLUDE_URLS"),
+                         getattr(args, "exclude_url", None)),
+        "keywords": _as_list(ex.get("keywords"), os.environ.get("EXCLUDE_KEYWORDS"),
+                             getattr(args, "exclude_keyword", None)),
+    }
+
+
+def exclude_reason(item: dict, ex: dict) -> str | None:
+    """判断一个接口是否命中排除清单，命中返回可读原因。
+
+    names 走精确匹配（"摸鱼儿" 不会误伤 "摸鱼儿-备选"），
+    想模糊命中就用 keywords，urls 走子串匹配（填域名片段即可）。
+    """
+    name = (item.get("name") or "").strip()
+    url = (item.get("url") or "").strip()
+    desc = (item.get("desc") or "").strip()
+    flat = name.replace(" ", "")
+    for n in ex["names"]:
+        if flat == n.replace(" ", ""):
+            return f"名称={n}"
+    for u in ex["urls"]:
+        if u.lower() in url.lower():
+            return f"地址含 {u}"
+    for k in ex["keywords"]:
+        kl = k.lower()
+        if kl in name.lower() or kl in url.lower() or kl in desc.lower():
+            return f"关键词={k}"
+    return None
+
+
+# --------------------------------------------------------------------------- #
 # 主流程
 # --------------------------------------------------------------------------- #
-def main() -> int:
+def parse_args(argv=None):
+    import argparse
+
+    p = argparse.ArgumentParser(description="影视仓接口抓取与聚合")
+    p.add_argument("--page-url", help="覆盖抓取页面")
+    p.add_argument("--exclude", action="append", metavar="名称",
+                   help="按接口名称排除，可用逗号分隔或重复多次")
+    p.add_argument("--exclude-url", action="append", metavar="片段",
+                   help="按地址片段排除，如 kstore.vip")
+    p.add_argument("--exclude-keyword", action="append", metavar="关键词",
+                   help="按名称/地址里的关键词模糊排除")
+    p.add_argument("--exclude-mode", choices=["skip", "no_merge"],
+                   help="skip=完全不抓不合并（默认），no_merge=抓取但只进多仓订阅")
+    return p.parse_args(argv)
+
+
+def main(argv=None) -> int:
+    args = parse_args(argv)
     cfg = {}
     if os.path.exists(CONFIG_FILE):
         with open(CONFIG_FILE, "r", encoding="utf-8") as f:
             cfg = json.load(f)
 
-    page_url = os.environ.get("PAGE_URL") or cfg.get("page_url") or DEFAULT_PAGE
+    page_url = getattr(args, "page_url", None) or os.environ.get("PAGE_URL") or cfg.get("page_url") or DEFAULT_PAGE
     include_hidden = os.environ.get("INCLUDE_HIDDEN", "").lower() in ("1", "true", "yes") or bool(
         cfg.get("include_hidden")
     )
@@ -722,8 +813,22 @@ def main() -> int:
         log("!! 页面结构可能变了，一条都没解析到，中止")
         return 1
 
-    targets = [s for s in scraped if include_hidden or not s["hidden"]]
-    log(f"      本次参与抓取 {len(targets)} 个")
+    ex = load_exclude(cfg, args)
+    if ex["names"] or ex["urls"] or ex["keywords"]:
+        log(f"      排除清单（mode={ex['mode']}）：名称={ex['names'] or '-'} "
+            f"地址={ex['urls'] or '-'} 关键词={ex['keywords'] or '-'}")
+
+    targets: list[dict] = []
+    for s in scraped:
+        if s["hidden"] and not include_hidden:
+            continue
+        reason = exclude_reason(s, ex)
+        if reason:
+            s = dict(s)
+            s["exclude_reason"] = reason
+        targets.append(s)
+    log(f"      本次参与抓取 {len(targets)} 个"
+        f"（其中排除 {sum(1 for s in targets if s.get('exclude_reason'))} 个）")
 
     # ---------- 逐个抓取 ----------
     log("[2/3] 抓取并校验各接口配置")
@@ -746,8 +851,22 @@ def main() -> int:
             "cached": False,
             "sites": 0,
             "error": None,
+            "excluded": None,
         }
         cache_path = os.path.join(SOURCES_DIR, f"{sid}.json")
+
+        # skip 模式：当作页面上没有这一条，连缓存一起清掉
+        if s.get("exclude_reason") and ex["mode"] == "skip":
+            entry["excluded"] = "skip"
+            entry["error"] = f"按配置排除（{s['exclude_reason']}）"
+            if os.path.exists(cache_path):
+                os.remove(cache_path)
+            status_sources.append(entry)
+            log(f"      [EXCL] {s['name']}  {s['exclude_reason']}")
+            continue
+        if s.get("exclude_reason"):
+            # no_merge 模式：照常抓，只是不进聚合单仓
+            entry["excluded"] = "no_merge"
 
         if time.time() > deadline:
             # 超出时间预算，剩余条目不再抓取，避免 Actions 超时被强杀
@@ -773,13 +892,15 @@ def main() -> int:
             if not got and kind != "multi":
                 raise ValueError("配置里没有 sites")
 
-            for origin, g in got:
-                singles.append((s["name"], origin, g))
+            if not s.get("exclude_reason"):
+                for origin, g in got:
+                    singles.append((s["name"], origin, g))
             write_json(cache_path, payload)
             subs.append({"name": s["name"], "url": f"{raw_base}/output/sources/{sid}.json"})
             entry["ok"] = True
             ok += 1
-            log(f"      [OK]   {s['name']}  ({entry['kind']}, {entry['sites']} 站)")
+            tail = "，不参与合并" if s.get("exclude_reason") else ""
+            log(f"      [OK]   {s['name']}  ({entry['kind']}, {entry['sites']} 站{tail})")
         except Exception as e:  # noqa: BLE001
             entry["error"] = str(e)[:200]
             # 全部失败时退回上次成功的缓存，避免聚合文件突然缩水
@@ -789,7 +910,8 @@ def main() -> int:
                         cached = json.load(f)
                     kind = classify(cached)
                     if kind == "single":
-                        singles.append((s["name"], s["url"], cached))
+                        if not s.get("exclude_reason"):
+                            singles.append((s["name"], s["url"], cached))
                         subs.append(
                             {"name": s["name"], "url": f"{raw_base}/output/sources/{sid}.json"}
                         )
@@ -818,6 +940,8 @@ def main() -> int:
 
     tz = datetime.timezone(datetime.timedelta(hours=8))
     now = datetime.datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S")
+    excluded_skipped = sum(1 for s in status_sources if s.get("excluded") == "skip")
+    excluded_nomerge = sum(1 for s in status_sources if s.get("excluded") == "no_merge")
     status = {
         "updated_at": now,
         "page_url": page_url,
@@ -827,6 +951,14 @@ def main() -> int:
         "ok": ok,
         "sources_merged": len(singles),
         "total_sites": len(merged["sites"]),
+        "exclude": {
+            "mode": ex["mode"],
+            "names": ex["names"],
+            "urls": ex["urls"],
+            "keywords": ex["keywords"],
+            "skipped": excluded_skipped,
+            "no_merge": excluded_nomerge,
+        },
         "sources": status_sources,
     }
     write_json(os.path.join(OUTPUT_DIR, "sources.json"), status_sources)
@@ -836,6 +968,8 @@ def main() -> int:
 
     log("=" * 56)
     log(f"可用接口：{ok}/{len(targets)}")
+    if excluded_skipped or excluded_nomerge:
+        log(f"排除生效：跳过 {excluded_skipped} 个，抓取但不合并 {excluded_nomerge} 个")
     log(f"聚合单仓：output/tvbox.json（{len(merged['sites'])} 个站点）")
     log(f"多仓订阅：output/subscription.json（{len(subs)} 条）")
     log("=" * 56)
