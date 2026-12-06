@@ -113,6 +113,29 @@ tvbox-ysc-config/
 pip install -r requirements.txt
 REPO=Lightconer/tvbox-ysc-config python scripts/update.py
 ```
+## 排除某个源
+
+三种写法，按需选一种即可。
+
+**1）改 `config/config.json`（长期生效，推荐）**
+
+```json
+"exclude": {
+  "mode": "skip",
+  "names": ["小虎斑", "菜妮丝"],
+  "urls": ["kstore.vip"],
+  "keywords": ["网盘VIP"]
+}
+```
+
+**2）命令行临时排除**
+
+```bash
+python scripts/update.py --exclude 小虎斑,宝盒
+python scripts/update.py --exclude 菜妮丝 --exclude-mode no_merge
+python scripts/update.py --exclude-url kstore.vip --exclude-keyword 网盘
+```
+
 
 ## 七、脚本特性
 
