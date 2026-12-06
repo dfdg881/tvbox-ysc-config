@@ -1,391 +1,845 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-影视仓 / TVBox 配置自动更新脚本
-=================================
-功能：
-  1. 读取 config/sources.json 中的配置源列表
-  2. 对每个源依次尝试"主线 + 备用"多个地址，自动做中文域名 punycode 转换
-  3. 校验返回内容是否为合法的 TVBox/影视仓 单仓配置（包含 sites/spiders/lives 等字段）
-     或 多仓订阅（顶层含 urls 数组）
-  4. 将每个源的最新配置保存到 output/<id>.json
-  5. 生成多仓订阅文件 output/多仓订阅.json（可直接填进影视仓的"订阅"或"多仓"）
-  6. 生成聚合单仓 output/单仓聚合.json（所有源 sites/lives/parses 合并去重）
-  7. 生成 shields 徽章 output/shield.json，并把各源状态写回 README
-兼容：本脚本同时兼容 GitHub Actions 自动运行 与 本地手动运行。
-在 GitHub Actions 中，环境变量 GITHUB_REPOSITORY 会被自动注入（格式 owner/repo），
-用于拼出多仓订阅里指向本仓库 raw 文件的完整 URL。
-用法：
-  python scripts/update.py
+影视仓接口自动抓取 + 聚合
+=========================
+流程：
+  1. 抓取 https://yinghezhinan.com/yingshicang-jiekou/ 页面
+  2. 解析页面中所有 ``div.code-body`` 条目，提取：名称 / 描述 / 分享者 / 接口地址 / 是否隐藏
+  3. 逐个地址抓取配置（自动做中文域名 punycode 转换、容错解析、重试）
+  4. 校验返回内容类型：单仓配置（含 sites/lives/parses…）或多仓订阅（含 urls 数组）
+     多仓会向下展开一层子仓，把子仓里的 sites 一起纳入聚合
+  5. 输出：
+       output/tvbox.json        聚合后的单仓配置（← 主要产物，可直接填进影视仓）
+       output/subscription.json 多仓订阅（urls 指向本仓库 output/sources/*.json）
+       output/sources.json      抓取清单 + 每个源的状态
+       output/status.json       本次运行状态
+       output/shield.json       shields.io 徽章
+       output/sources/<id>.json 每个可用源的原样配置
+  6. 回写 README 状态表
+
+环境变量（均可选）：
+  GITHUB_REPOSITORY / REPO   Actions 自动注入，用于拼出指向本仓库 raw 的订阅地址
+  RAW_BASE                   自定义 raw 前缀，默认 https://raw.githubusercontent.com/<repo>/main
+  PAGE_URL                   覆盖配置里的抓取页面
+  INCLUDE_HIDDEN             1/true 时也抓取页面中被隐藏（display:none）的条目
+  max_sites 等参数见 config/config.json
 """
+
+from __future__ import annotations
+
+import base64
 import datetime
+import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.parse
 
 import requests
+from bs4 import BeautifulSoup, Tag
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG_FILE = os.path.join(ROOT, "config", "sources.json")
+CONFIG_FILE = os.path.join(ROOT, "config", "config.json")
 OUTPUT_DIR = os.path.join(ROOT, "output")
-
-DEFAULT_REPO = "YOUR_USERNAME/tvbox-ysc-config"  # 本地运行时的占位仓库名，GitHub Actions 会自动覆盖
-
-# 注意：部分接口的反爬会针对"完整 Chrome UA"下发挑战页，反而用简洁 UA 能正常返回 JSON
-USER_AGENT = "Mozilla/5.0"
-
-TIMEOUT = 15  # 单个地址超时（秒）
-MAX_RETRIES = 2  # 单个地址最大尝试次数（仅对超时/连接类瞬态错误重试）
-RETRY_BACKOFF = 2  # 重试基础等待秒数
-URL_INTERVAL = 1.0  # 每个地址之间的小间隔秒数（降低被限流概率）
-SOURCE_INTERVAL = 2  # 每个源之间的间隔秒数（降低被限流概率）
-
-# 判定"像 TVBox 单仓配置"的顶层字段
-TVBOX_KEYS = ("sites", "spiders", "lives", "store", "exts", "parses", "flags")
-# 多仓订阅格式：顶层为 urls 数组
-MULTI_KEYS = ("urls", "订阅")
-
-
-def _strip_js_comments(text: str) -> str:
-    """剔除 JSON 中内嵌的 // 行注释（部分接口会在字段后追加免责注释）。"""
-    lines = text.split("\n")
-    cleaned = [ln for ln in lines if not ln.lstrip().startswith("//")]
-    return "\n".join(cleaned)
-
-
-def parse_json_lenient(text: str):
-    """宽容解析：去 BOM/空白、剔 // 注释后优先整体 json.loads；
-    若接口返回了拼接的多段 JSON，取第一段有效对象。"""
-    text = text.lstrip("\ufeff").strip()
-    text = _strip_js_comments(text)
-    try:
-        # strict=False 允许字符串中出现未转义的控制字符（部分接口的 JSON 不规范）
-        return json.loads(text, strict=False)
-    except json.JSONDecodeError:
-        # 兼容"返回了多个 JSON 拼接在一起"的接口
-        decoder = json.JSONDecoder(strict=False)
-        try:
-            obj, _ = decoder.raw_decode(text)
-            return obj
-        except Exception:
-            raise
-
-
-def idn_encode(url: str) -> str:
-    """将 URL 中的中文（国际化）域名转成 punycode，避免 DNS 解析失败。
-    例如：http://www.饭太硬.com/tv -> http://www.xn--sss604efuw.com/tv
-    """
-    parsed = urllib.parse.urlsplit(url)
-    host = parsed.hostname or ""
-    try:
-        encoded_host = host.encode("idna").decode("ascii")
-    except Exception:
-        encoded_host = host  # 已是 ascii 或转换失败，原样使用
-    netloc = encoded_host
-    if parsed.port:
-        netloc = f"{encoded_host}:{parsed.port}"
-    return urllib.parse.urlunsplit(
-        (parsed.scheme, netloc, parsed.path, parsed.query, parsed.fragment)
-    )
-
-
-def is_valid_tvbox_config(data) -> bool:
-    """粗略校验：返回内容是否像 TVBox/影视仓 配置（单仓或多仓订阅）。"""
-    if not isinstance(data, dict):
-        return False
-    if any(key in data for key in TVBOX_KEYS):
-        return True
-    # 多仓订阅格式：{"urls": [{"name":..., "url":...}, ...]}
-    if "urls" in data and isinstance(data.get("urls"), list) and data["urls"]:
-        return True
-    return False
-
-
-def _should_retry(err: Exception, resp_text_len: int = -1) -> bool:
-    """判断失败是否值得重试：
-    - 超时/连接类瞬态错误：重试
-    - 空响应 / JSON 解析失败（疑似服务端反爬冷却）：重试（加长等待）
-    - 4xx/5xx、返回了内容但结构不对（确定性失败）：不重试
-    """
-    if isinstance(err, (requests.exceptions.Timeout, requests.exceptions.ConnectionError)):
-        return True
-    if isinstance(err, requests.exceptions.HTTPError):
-        return False  # 4xx/5xx 为确定性失败
-    if isinstance(err, json.JSONDecodeError):
-        return True  # 空响应或非 JSON，可能是反爬/冷却，给一次机会
-    if resp_text_len <= 0:
-        return True  # 没有拿到任何内容
-    return False
-
-
-def fetch_config(url: str) -> dict:
-    """抓取单个地址并解析为 JSON dict；失败时抛出异常。"""
-    target = idn_encode(url)
-    last_err = None
-    for attempt in range(1, MAX_RETRIES + 1):
-        try:
-            resp = requests.get(
-                target,
-                headers={
-                    "User-Agent": USER_AGENT,
-                    "Accept": "application/json,text/plain,*/*",
-                },
-                timeout=TIMEOUT,
-                allow_redirects=True,
-            )
-            resp.raise_for_status()
-            data = parse_json_lenient(resp.text)
-            if not is_valid_tvbox_config(data):
-                raise ValueError("返回内容不是 TVBox 配置（缺少 sites/spiders/lives 或 urls 字段）")
-            return data
-        except Exception as e:  # noqa: BLE001
-            last_err = e
-            text_len = len(getattr(resp, "text", "") or "") if "resp" in locals() else -1
-            if _should_retry(e, text_len) and attempt < MAX_RETRIES:
-                wait = RETRY_BACKOFF * attempt * 2
-                print(f"      (第 {attempt} 次失败：{e}，{wait}s 后重试)")
-                time.sleep(wait)
-            else:
-                break
-    raise last_err
-
-
-def _merge_list(fetched, field):
-    """合并各源中的列表字段（lives/parses/doh 等），按 name/url 去重。"""
-    seen = set()
-    out = []
-    for _sid, _name, data in fetched:
-        for item in data.get(field, []) or []:
-            if isinstance(item, dict):
-                ident = item.get("name") or item.get("url") or json.dumps(
-                    item, ensure_ascii=False, sort_keys=True
-                )
-            else:
-                ident = str(item)
-            if ident in seen:
-                continue
-            seen.add(ident)
-            out.append(item)
-    return out
-
-
-def merge_configs(fetched):
-    """把多个单仓配置合并成一个聚合单仓：
-    - 以第一个成功源为基底（保留 spider/logo/wallpaper 等）
-    - sites 按 key 去重，重复 key 加源 id 前缀
-    - lives/parses/doh/rules/flags/exts 等列表合并去重
-    fetched: [(sid, name, data_dict), ...]
-    """
-    if not fetched:
-        return None
-    _base_sid, base_name, base = fetched[0]
-    merged = {}
-    skip = {"sites", "lives", "parses", "doh", "rules", "flags", "exts", "ads"}
-    for k, v in base.items():
-        if k not in skip:
-            merged[k] = v
-    merged["warningText"] = (
-        f"本配置由 {len(fetched)} 个公开源自动聚合（含{base_name}等），仅供学习交流，请勿商用"
-    )
-
-    seen_keys = set()
-    sites = []
-    for sid, _name, data in fetched:
-        for s in data.get("sites", []) or []:
-            if not isinstance(s, dict):
-                continue
-            key = s.get("key")
-            if key is None:
-                key = json.dumps(s, ensure_ascii=False, sort_keys=True)
-            new_key = key
-            if key in seen_keys:
-                new_key = f"{sid}_{key}"
-            if new_key in seen_keys:
-                continue
-            seen_keys.add(new_key)
-            if new_key != key:
-                s = dict(s)
-                s["key"] = new_key
-            sites.append(s)
-    merged["sites"] = sites
-
-    for field in ("lives", "parses", "doh", "rules", "flags", "exts"):
-        merged[field] = _merge_list(fetched, field)
-
-    return merged
-
-
+SOURCES_DIR = os.path.join(OUTPUT_DIR, "sources")
 README_PATH = os.path.join(ROOT, "README.md")
+
+DEFAULT_REPO = "YOUR_USERNAME/tvbox-ysc-aggregator"
+DEFAULT_PAGE = "https://yinghezhinan.com/yingshicang-jiekou/"
+
+# 请求身份组合：这类接口大多按客户端 UA 分流——
+# 桌面浏览器 UA 常被下发"解密页/404 引导页"，模拟播放器反而能拿到真配置；
+# kstore 系还需要带上自己域名的 Referer 才不返 403。
+UA_PROFILES = [
+    ("okhttp/3.15", True),
+    ("Dalvik/2.1.0 (Linux; U; Android 11; M2007J3SC Build/RKQ1.200826.002)", True),
+    (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        False,
+    ),
+]
+
+BASE64_CHARS = set(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=")
+
+# 判定"单仓配置"的顶层字段
+SINGLE_KEYS = ("sites", "spiders", "lives", "parses", "store", "exts", "flags", "doh", "rules")
+
+# 聚合时从各源合并的列表字段
+MERGE_LIST_FIELDS = ("lives", "parses", "doh", "rules", "flags")
+
 STATUS_START = "<!-- STATUS_START -->"
 STATUS_END = "<!-- STATUS_END -->"
 
 
-def update_readme(status, ok_count, total):
-    """把各源更新状态以表格形式写回 README（在 STATUS_START/END 标记之间）。"""
+# --------------------------------------------------------------------------- #
+# 基础工具
+# --------------------------------------------------------------------------- #
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def idn_encode(url: str) -> str:
+    """把 URL 里的中文域名转成 punycode，否则 requests 会直接抛 DNS 错误。
+
+    http://www.饭太硬.net/tv -> http://www.xn--sss604efuw.net/tv
+    """
+    url = url.strip()
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname or ""
+        if not host:
+            return url
+        ascii_host = host.encode("idna").decode("ascii") if not host.isascii() else host
+        netloc = ascii_host + (f":{parts.port}" if parts.port else "")
+        return urllib.parse.urlunsplit(
+            (parts.scheme, netloc, parts.path, parts.query, parts.fragment)
+        )
+    except Exception:
+        return url
+
+
+def strip_js_comments(text: str) -> str:
+    """去掉 JSON 前后的 // 注释行（不少接口会在文件头写免责声明）。"""
+    lines = []
+    in_block = False
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith("/*"):
+            in_block = True
+        if in_block:
+            if "*/" in s:
+                in_block = False
+            continue
+        if s.startswith("//"):
+            continue
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def drop_trailing_commas(text: str) -> str:
+    """去掉对象/数组末尾多余逗号（只在字符串外生效）。"""
+    out = []
+    in_str = False
+    escape = False
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if in_str:
+            out.append(ch)
+            if escape:
+                escape = False
+            elif ch == "\\":
+                escape = True
+            elif ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == ",":
+            j = i + 1
+            while j < n and text[j] in " \t\r\n":
+                j += 1
+            if j < n and text[j] in "}]":
+                i += 1  # 跳过这个逗号
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def parse_json_lenient(text: str):
+    """宽容解析 JSON：去 BOM、去注释、去尾逗号，兼容"多段 JSON 拼接"的接口。"""
+    text = (text or "").lstrip("\ufeff").strip()
+    if not text:
+        raise ValueError("响应为空")
+    text = strip_js_comments(text)
+    for candidate in (text, drop_trailing_commas(text)):
+        try:
+            return json.loads(candidate, strict=False)
+        except json.JSONDecodeError:
+            pass
+    decoder = json.JSONDecoder(strict=False)
+    start = text.find("{")
+    if start < 0:
+        raise ValueError("响应不是 JSON")
+    obj, _ = decoder.raw_decode(drop_trailing_commas(text[start:]))
+    return obj
+
+
+def extract_carried_json(raw: bytes) -> dict | None:
+    """从"图片型配置"里取回 JSON。
+
+    不少接口把配置 base64 后拼在图片（.jpg/.webp/.png）末尾，用来绕过审查和爬虫，
+    这里从尾部倒着扫出最长的 base64 段再解码。
+    """
+    i = len(raw) - 1
+    while i >= 0 and (raw[i] in BASE64_CHARS or raw[i] in b"\r\n"):
+        i -= 1
+    seg = re.sub(rb"[\r\n]", b"", raw[i + 1 :])
+    if len(seg) < 400:
+        return None
+    seg = seg[: len(seg) // 4 * 4]
+    try:
+        decoded = base64.b64decode(seg).decode("utf-8", "ignore")
+    except Exception:
+        return None
+    try:
+        data = parse_json_lenient(decoded)
+    except Exception:
+        return None
+    return data if classify(data) else None
+
+
+def classify(data) -> str | None:
+    """判断返回内容是什么：single（单仓） / multi（多仓） / None（不是配置）。"""
+    if isinstance(data, dict):
+        if any(k in data for k in SINGLE_KEYS):
+            return "single"
+        if isinstance(data.get("urls"), list) and data["urls"]:
+            return "multi"
+        # 其他多仓方言：subs/repos/storeHouse 里放 {name,url|sourceUrl}
+        for key in ("subs", "repos", "storeHouse", "sites"):
+            v = data.get(key)
+            if isinstance(v, list) and v and isinstance(v[0], dict):
+                if any(k in v[0] for k in ("url", "sourceUrl")):
+                    return "multi"
+    return None
+
+
+def slugify(name: str) -> str:
+    """生成可用于文件名的短 slug，中文名保留拼音化不可行，退化为 ascii 片段。"""
+    s = re.sub(r"[^0-9a-zA-Z]+", "-", name or "").strip("-").lower()
+    return s[:20]
+
+
+def make_source_id(name: str, url: str) -> str:
+    """稳定的源 id：ascii 片段 + url 哈希，页面顺序变化也不会错位。"""
+    digest = hashlib.md5(url.encode("utf-8")).hexdigest()[:8]
+    prefix = slugify(name) or "src"
+    return f"{prefix}-{digest}"
+
+
+def http_get(
+    url: str,
+    timeout: int = 15,
+    retries: int = 2,
+    ua: str = UA_PROFILES[0][0],
+    referer: bool = True,
+) -> requests.Response:
+    """带重试的 GET。超时/连接错误重试，4xx/5xx 直接失败。"""
+    target = idn_encode(url)
+    headers = {
+        "User-Agent": ua,
+        "Accept": "application/json,text/plain,*/*",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+    }
+    if referer:
+        parts = urllib.parse.urlsplit(target)
+        if parts.scheme and parts.netloc:
+            headers["Referer"] = f"{parts.scheme}://{parts.netloc}/"
+
+    last_err: Exception | None = None
+    for attempt in range(1, retries + 2):
+        try:
+            resp = requests.get(
+                target,
+                headers=headers,
+                timeout=timeout,
+                allow_redirects=True,
+            )
+            resp.raise_for_status()
+            return resp
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+            transient = isinstance(
+                e, (requests.exceptions.Timeout, requests.exceptions.ConnectionError)
+            )
+            if transient and attempt <= retries:
+                time.sleep(1.5 * attempt)
+                continue
+            break
+    assert last_err is not None
+    raise last_err
+
+
+# --------------------------------------------------------------------------- #
+# 1. 解析页面
+# --------------------------------------------------------------------------- #
+def is_hidden(el: Tag, stop: Tag) -> bool:
+    """元素自身或祖先带 display:none / hidden / d-none 即视为隐藏条目。"""
+    node = el
+    while isinstance(node, Tag):
+        style = (node.get("style") or "").replace(" ", "").lower()
+        if "display:none" in style or "visibility:hidden" in style:
+            return True
+        if node.get("hidden") is not None:
+            return True
+        if "d-none" in (node.get("class") or []):
+            return True
+        if node is stop:
+            break
+        node = node.parent
+    return False
+
+
+def scrape_sources(html: str) -> list[dict]:
+    """线性扫描正文，把「名称 / 描述 / 地址」串起来。
+
+    页面结构（两种写法并存，都必须支持）：
+        <div class="code-body"><p><strong>名称</strong><br/><em class="text-xs">描述</em></p>
+            <p class="copycode"><code>地址</code></p></div>
+        <p><strong>名称</strong><br/><em class="text-xs">描述</em></p>
+        <p class="copycode"><code>地址</code></p>
+    """
+    soup = BeautifulSoup(html, "lxml")
+    root = soup.select_one("div.panel-body.single") or soup.select_one("div.panel-body") or soup
+
+    items: list[dict] = []
+    name: str | None = None
+    desc: str | None = None
+    thanks: str | None = None
+
+    def take_code(block: Tag, holder: Tag) -> None:
+        code = block.select_one("p.copycode code") or block.select_one("code")
+        if code is None:
+            return
+        url = code.get_text(strip=True)
+        if not url:
+            return
+        items.append(
+            {
+                "name": (name or "").strip() or f"未命名-{len(items) + 1}",
+                "desc": (desc or "").strip(),
+                "thanks": (thanks or "").strip(),
+                "url": url,
+                "hidden": is_hidden(holder, root),
+            }
+        )
+
+    for child in root.children:
+        if not isinstance(child, Tag):
+            continue
+        if child.name == "div":
+            # 一个完整的 code-body 卡片
+            strong = child.find("strong")
+            em = child.find("em", class_="text-xs")
+            span = child.find("span", class_="thanks")
+            saved = (name, desc, thanks)
+            name = strong.get_text(strip=True) if strong else name
+            desc = em.get_text(strip=True) if em else None
+            thanks = span.get_text(" ", strip=True) if span else None
+            take_code(child, child)
+            name, desc, thanks = saved
+            continue
+
+        if child.name != "p":
+            # 标题、分割线等，重置上下文，避免名称串到下一个条目
+            if child.name in ("h1", "h2", "h3", "h4", "hr", "table", "blockquote"):
+                name = desc = thanks = None
+            continue
+
+        classes = child.get("class") or []
+        if "copycode" in classes:
+            take_code(child, child)
+            name = desc = thanks = None
+            continue
+
+        strong = child.find("strong")
+        if strong is not None:
+            name = strong.get_text(strip=True)
+        em = child.find("em", class_="text-xs")
+        if em is not None:
+            desc = em.get_text(strip=True)
+        span = child.find("span", class_="thanks")
+        if span is not None:
+            thanks = span.get_text(" ", strip=True)
+
+    # 同一地址只保留第一次出现（页面里偶尔重复）
+    seen: set[str] = set()
+    uniq: list[dict] = []
+    for it in items:
+        if it["url"] in seen:
+            continue
+        seen.add(it["url"])
+        uniq.append(it)
+    return uniq
+
+
+# --------------------------------------------------------------------------- #
+# 2. 抓取与校验单个源
+# --------------------------------------------------------------------------- #
+def decode_text(resp: requests.Response) -> str:
+    """按 BOM -> UTF-8 -> GB18030 的顺序解码。
+
+    很多接口的 Content-Type 只写 application/json 不带 charset，
+    requests 会退化成 ISO-8859-1，中文全变乱码，所以这里不信任它。
+    """
+    raw = resp.content
+    for enc in ("utf-8-sig", "utf-8", "gb18030"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode(resp.apparent_encoding or "utf-8", "replace")
+
+
+def _looks_binary(resp: requests.Response) -> bool:
+    ctype = (resp.headers.get("content-type") or "").lower()
+    if ctype.startswith("image/") or "octet-stream" in ctype:
+        return True
+    head = resp.content[:512]
+    return b"\x00" in head or head[:3] in (b"\xff\xd8\xff", b"\x89PN", b"GIF")
+
+
+def fetch_config(url: str, timeout: int, retries: int) -> tuple[str, dict]:
+    """抓取一个地址并校验，返回 (kind, data)。
+
+    依次用不同的客户端身份尝试；每次拿到响应后先按 JSON 解析，
+    失败再尝试从"图片型配置"里取回内嵌 JSON。
+    """
+    last_err: Exception | None = None
+    for ua, with_referer in UA_PROFILES:
+        try:
+            resp = http_get(url, timeout=timeout, retries=retries, ua=ua, referer=with_referer)
+        except requests.exceptions.HTTPError as e:
+            last_err = e
+            status = e.response.status_code if e.response is not None else 0
+            # 401/404/410 是确定性的"没有这个地址"，换身份也没用，直接放弃
+            if status in (401, 404, 410):
+                break
+            continue
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+            continue
+
+        if len(resp.content) > 8 * 1024 * 1024:
+            raise ValueError("响应过大（>8MB），跳过")
+
+        # 1) 直接当文本 JSON 解析
+        if not _looks_binary(resp):
+            text = decode_text(resp)
+            try:
+                data = parse_json_lenient(text)
+                kind = classify(data)
+                if kind:
+                    return kind, data
+            except Exception as e:  # noqa: BLE001
+                last_err = e
+                head = text[:600].strip()
+                if len(head) > 200 and re.fullmatch(r"[0-9a-fA-F\s]+", head):
+                    # 整段十六进制 = 加密后的配置，换身份也一样，直接判定不可用
+                    raise ValueError("返回十六进制加密数据，不是明文配置") from None
+                if head.lower().startswith(("<!doctype", "<html", "<?xml", "<")):
+                    last_err = ValueError("返回网页内容，不是配置接口")
+
+        # 2) 图片型配置：base64 附在文件尾部
+        carried = extract_carried_json(resp.content)
+        if carried:
+            return classify(carried), carried  # type: ignore[return-value]
+
+        if _looks_binary(resp):
+            last_err = ValueError("返回图片/二进制文件，且未找到内嵌配置")
+        elif last_err is None:
+            last_err = ValueError("不是 TVBox 配置（缺少 sites/lives/urls 等字段）")
+
+    raise last_err if last_err else ValueError("抓取失败")
+
+
+def expand_multi(
+    data: dict, timeout: int, retries: int, limit: int, delay: float
+) -> list[tuple[str, dict]]:
+    """把多仓订阅展开一层：抓取每个子仓，返回 [(子仓地址, 配置), ...]。
+
+    兼容三种写法：{"urls":[{"url":…}]}、{"subs"/"repos":[{"url":…}]}、
+    以及 {"storeHouse":[{"sourceName":…,"sourceUrl":…}]}。
+    """
+    subs = (
+        data.get("urls")
+        or data.get("subs")
+        or data.get("repos")
+        or data.get("storeHouse")
+        or []
+    )
+    out: list[tuple[str, dict]] = []
+    count = 0
+    for entry in subs:
+        if count >= limit:
+            break
+        if isinstance(entry, dict):
+            sub_url = entry.get("url") or entry.get("sourceUrl")
+        else:
+            sub_url = entry
+        if not isinstance(sub_url, str) or not sub_url.startswith("http"):
+            continue
+        count += 1
+        try:
+            # 子仓多是别人家的地址，超时和重试收紧一点，避免拖长整体耗时
+            kind, sub = fetch_config(sub_url, max(8, timeout - 5), 1)
+            if kind == "single":
+                out.append((sub_url, sub))
+                log(f"         └ 子仓 OK {sub_url[:70]}")
+        except Exception as e:  # noqa: BLE001
+            log(f"         └ 子仓 FAIL {sub_url[:70]} -> {e}")
+        time.sleep(min(delay, 0.4))
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# 3. 合并为单仓
+# --------------------------------------------------------------------------- #
+def _dedupe(items: list, key_fn) -> list:
+    seen = set()
+    out = []
+    for it in items:
+        k = key_fn(it)
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append(it)
+    return out
+
+
+def resolve_rel(url: str, origin: str) -> str:
+    """把站点里的相对 jar 解析成绝对地址（相对原配置所在目录）。"""
+    if not isinstance(url, str) or not url:
+        return url
+    if url.startswith(("http://", "https://", "data:")):
+        return url
+    if not origin.startswith(("http://", "https://")):
+        return url
+    try:
+        return urllib.parse.urljoin(origin, url)
+    except Exception:
+        return url
+
+
+def merge_single(entries: list[tuple[str, str, dict]], max_sites: int) -> dict | None:
+    """把多个单仓配置合并成一份聚合单仓。
+
+    entries: [(源名称, 源地址, 配置), ...]，源地址用于解析相对 jar。
+    - 顶层字段（spider/logo/wallpaper…）取基底配置，warningText 换成聚合说明
+    - sites 按 (key, api) 去重，key 冲突时追加源前缀，保证 key 唯一；没有 api 的无效站点丢弃
+    - lives / parses / doh / rules / flags 合并去重
+    """
+    entries = [(n, o, c) for n, o, c in entries if isinstance(c, dict)]
+    if not entries:
+        return None
+    configs = [c for _n, _o, c in entries]
+
+    # 基底优先选 spider 为绝对地址的配置：相对路径（./xxx.jar）在别人仓库外会失效
+    base = next(
+        (
+            c
+            for c in configs
+            if isinstance(c.get("spider"), str)
+            and c["spider"].startswith(("http://", "https://"))
+        ),
+        configs[0],
+    )
+    skip = set(MERGE_LIST_FIELDS) | {"sites", "warningText", "ads"}
+    merged: dict = {k: v for k, v in base.items() if k not in skip}
+
+    site_keys: set[str] = set()
+    site_pairs: set[tuple] = set()
+    sites: list[dict] = []
+    dropped = 0
+    for idx, (name, origin, cfg) in enumerate(entries):
+        tag = slugify(name)
+        if not re.search(r"[a-z]", tag):
+            tag = f"s{idx + 1}"  # 纯中文名没有可用 ascii 片段，用序号兜底
+        for site in cfg.get("sites") or []:
+            if not isinstance(site, dict):
+                continue
+            api = site.get("api") or ""
+            base_key = str(site.get("key") or site.get("name") or "")
+            if not base_key:
+                dropped += 1
+                continue
+            # type 3（csp_xxx）必须有 api 才能落到具体的 spider 类上
+            if not api and site.get("type") != 0:
+                dropped += 1
+                continue
+            pair = (base_key, api)
+            if pair in site_pairs:
+                continue
+            site_pairs.add(pair)
+
+            site = dict(site)
+            if site.get("jar"):
+                site["jar"] = resolve_rel(site["jar"], origin)
+
+            key = base_key
+            if key in site_keys:
+                key = f"{tag}_{base_key}"
+                n = 2
+                while key in site_keys:
+                    key = f"{tag}_{base_key}_{n}"
+                    n += 1
+                site["key"] = key
+            site_keys.add(key)
+            sites.append(site)
+
+    if dropped:
+        log(f"      丢弃 {dropped} 个缺字段/无 api 的无效站点")
+
+    merged["sites"] = sites[:max_sites] if max_sites and len(sites) > max_sites else sites
+
+    for field in MERGE_LIST_FIELDS:
+        pool: list = []
+        for cfg in configs:
+            v = cfg.get(field)
+            if isinstance(v, list):
+                pool.extend(v)
+        if not pool:
+            continue
+        if field == "flags":
+            merged[field] = _dedupe([str(x) for x in pool], lambda x: x)
+        else:
+            merged[field] = _dedupe(
+                [x for x in pool if isinstance(x, dict)],
+                lambda x: (x.get("name") or "", x.get("url") or "", x.get("type") or ""),
+            )
+
+    merged["warningText"] = (
+        f"本配置由 {len(configs)} 个公开接口自动聚合生成（共 {len(merged['sites'])} 个站点），"
+        "仅供学习交流，请勿商用。数据来源：萤河指南影视仓接口页"
+    )
+    return merged
+
+
+# --------------------------------------------------------------------------- #
+# 4. 输出
+# --------------------------------------------------------------------------- #
+def write_json(path: str, data) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def write_badge(ok: int, total: int) -> None:
+    if total == 0 or ok == 0:
+        color = "red"
+    elif ok < total:
+        color = "orange"
+    else:
+        color = "green"
+    write_json(
+        os.path.join(OUTPUT_DIR, "shield.json"),
+        {
+            "schemaVersion": 1,
+            "label": "TVBox 接口",
+            "message": f"{ok}/{total} 可用",
+            "color": color,
+        },
+    )
+
+
+def update_readme(status: dict) -> None:
     if not os.path.exists(README_PATH):
         return
     with open(README_PATH, "r", encoding="utf-8") as f:
         readme = f.read()
     if STATUS_START not in readme or STATUS_END not in readme:
-        return  # 未放置标记则不改动
+        return
 
-    lines = []
-    lines.append(f"> 🔄 最近更新：{status['updated_at']}（北京时间） · 成功 **{ok_count}/{total}** 个源")
-    lines.append("")
-    lines.append("| 配置源 | 状态 | 使用地址 |")
-    lines.append("| --- | --- | --- |")
+    ok = status["ok"]
+    total = status["attempted"]
+    lines = [
+        f"> 🔄 最近更新：{status['updated_at']}（北京时间） · 可用 **{ok}/{total}** · "
+        f"聚合站点 **{status['total_sites']}** 个",
+        "",
+        "| 接口名称 | 类型 | 状态 | 地址 |",
+        "| --- | --- | --- | --- |",
+    ]
     for s in status["sources"]:
-        if s.get("cached"):
-            lines.append(f"| {s['name']} | 📦 缓存 | 上次成功配置（本次更新未抓到，沿用缓存） |")
-        elif s["ok"]:
-            lines.append(f"| {s['name']} | ✅ 成功 | `{s['used_url']}` |")
+        if s.get("hidden"):
+            flag = "🙈 隐藏"
+        elif s.get("cached"):
+            flag = "📦 缓存"
+        elif s.get("ok"):
+            flag = "✅ 可用"
         else:
-            err = (s.get("error") or "").replace("|", "/")
-            if len(err) > 60:
-                err = err[:57] + "..."
-            lines.append(f"| {s['name']} | ❌ 失败 | {err} |")
-    block = "\n".join(lines)
+            flag = "❌ 失效"
+        kind = {"single": "单仓", "multi": "多仓", "multi-expanded": "多仓→单仓"}.get(
+            s.get("kind") or "", "-"
+        )
+        url = s["url"].replace("|", "/")
+        if len(url) > 60:
+            url = url[:57] + "..."
+        lines.append(f"| {s['name']} | {kind} | {flag} | `{url}` |")
 
+    block = "\n".join(lines)
     prefix = readme.split(STATUS_START, 1)[0]
     suffix = readme.split(STATUS_END, 1)[1]
-    new_readme = f"{prefix}{STATUS_START}\n{block}\n{STATUS_END}{suffix}"
     with open(README_PATH, "w", encoding="utf-8") as f:
-        f.write(new_readme)
+        f.write(f"{prefix}{STATUS_START}\n{block}\n{STATUS_END}{suffix}")
 
 
-def write_badge(ok_count, total):
-    """生成 shields.io endpoint 徽章 JSON。"""
-    if total == 0 or ok_count == 0:
-        color = "red"
-    elif ok_count < total:
-        color = "orange"
-    else:
-        color = "green"
-    badge = {
-        "schemaVersion": 1,
-        "label": "TVBox 配置",
-        "message": f"{ok_count}/{total} 可用",
-        "color": color,
-    }
-    with open(os.path.join(OUTPUT_DIR, "shield.json"), "w", encoding="utf-8") as f:
-        json.dump(badge, f, ensure_ascii=False, indent=2)
-
-
+# --------------------------------------------------------------------------- #
+# 主流程
+# --------------------------------------------------------------------------- #
 def main() -> int:
-    with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-        cfg = json.load(f)
+    cfg = {}
+    if os.path.exists(CONFIG_FILE):
+        with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+
+    page_url = os.environ.get("PAGE_URL") or cfg.get("page_url") or DEFAULT_PAGE
+    include_hidden = os.environ.get("INCLUDE_HIDDEN", "").lower() in ("1", "true", "yes") or bool(
+        cfg.get("include_hidden")
+    )
+    expand = bool(cfg.get("expand_multi", True))
+    max_sub = int(cfg.get("max_sub_repos", 12))
+    max_sites = int(cfg.get("max_sites", 800))
+    timeout = int(cfg.get("timeout", 15))
+    retries = int(cfg.get("retries", 2))
+    delay = float(cfg.get("delay", 1.0))
+    max_run_seconds = int(os.environ.get("MAX_RUN_SECONDS") or cfg.get("max_run_seconds", 780))
+    deadline = time.time() + max_run_seconds
+
+    repo = os.environ.get("GITHUB_REPOSITORY") or os.environ.get("REPO") or DEFAULT_REPO
+    raw_base = (os.environ.get("RAW_BASE") or f"https://raw.githubusercontent.com/{repo}/main").rstrip("/")
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
+    os.makedirs(SOURCES_DIR, exist_ok=True)
 
-    # 东八区时间，便于阅读
-    tz = datetime.timezone(datetime.timedelta(hours=8))
-    now_str = datetime.datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S")
+    # ---------- 抓页面 ----------
+    log(f"[1/3] 抓取页面：{page_url}")
+    resp = http_get(page_url, timeout=timeout, retries=retries)
+    scraped = scrape_sources(decode_text(resp))
+    log(f"      解析到 {len(scraped)} 个接口条目（隐藏 {sum(1 for s in scraped if s['hidden'])} 个）")
+    if not scraped:
+        log("!! 页面结构可能变了，一条都没解析到，中止")
+        return 1
 
-    # GitHub Actions 中自动注入 GITHUB_REPOSITORY=owner/repo
-    repo = (
-        os.environ.get("GITHUB_REPOSITORY")
-        or os.environ.get("REPO")
-        or DEFAULT_REPO
-    )
-    raw_base = f"https://gh-proxy.org/https://raw.githubusercontent.com/{repo}/main/output"
+    targets = [s for s in scraped if include_hidden or not s["hidden"]]
+    log(f"      本次参与抓取 {len(targets)} 个")
 
-    status = {"updated_at": now_str, "repo": repo, "sources": []}
-    subscriptions = []
-    fetched = []  # [(sid, name, data_dict), ...] 用于聚合单仓
+    # ---------- 逐个抓取 ----------
+    log("[2/3] 抓取并校验各接口配置")
+    status_sources: list[dict] = []
+    singles: list[tuple[str, str, dict]] = []  # (源名称, 源地址, 配置)
+    subs: list[dict] = []
+    ok = 0
 
-    ok_count = 0
-    for src in cfg.get("sources", []):
-        name = src.get("name", "未知")
-        sid = src.get("id", name)
-        urls = src.get("urls", [])
+    for s in targets:
+        sid = make_source_id(s["name"], s["url"])
+        entry = {
+            "id": sid,
+            "name": s["name"],
+            "desc": s["desc"],
+            "thanks": s["thanks"],
+            "url": s["url"],
+            "hidden": s["hidden"],
+            "kind": None,
+            "ok": False,
+            "cached": False,
+            "sites": 0,
+            "error": None,
+        }
+        cache_path = os.path.join(SOURCES_DIR, f"{sid}.json")
 
-        entry = {"id": sid, "name": name, "ok": False, "used_url": None, "error": None}
-        saved = False
+        if time.time() > deadline:
+            # 超出时间预算，剩余条目不再抓取，避免 Actions 超时被强杀
+            entry["error"] = "超出单次运行时间预算，跳过"
+            status_sources.append(entry)
+            log(f"      [SKIP] {s['name']}  超出时间预算")
+            continue
 
-        for url in urls:
-            try:
-                data = fetch_config(url)
-                out_path = os.path.join(OUTPUT_DIR, f"{sid}.json")
-                with open(out_path, "w", encoding="utf-8") as f:
-                    json.dump(data, f, ensure_ascii=False, indent=2)
-                entry["ok"] = True
-                entry["used_url"] = url
-                entry["error"] = None
-                subscriptions.append(
-                    {"name": name, "url": f"{raw_base}/{sid}.json"}
-                )
-                fetched.append((sid, name, data))
-                ok_count += 1
-                saved = True
-                print(f"[OK]   {name} <- {url}")
-                break
-            except Exception as e:  # noqa: BLE001
-                print(f"[FAIL] {name}  {url}  ->  {e}")
-                entry["error"] = str(e)
+        try:
+            kind, data = fetch_config(s["url"], timeout, retries)
+            entry["kind"] = kind
+            payload = data
+            got: list[tuple[str, dict]] = []
+            if kind == "single":
+                got = [(s["url"], data)]
+                entry["sites"] = len(data.get("sites") or [])
+            elif expand:
+                got = expand_multi(data, timeout, retries, max_sub, delay)
+                entry["kind"] = "multi-expanded"
+                entry["sites"] = sum(len(g.get("sites") or []) for _u, g in got)
+                if not got:
+                    raise ValueError("多仓展开后没有可用子仓")
+            if not got and kind != "multi":
+                raise ValueError("配置里没有 sites")
 
-            # 地址之间稍作间隔，避免被限流
-            time.sleep(URL_INTERVAL)
-
-        if not saved:
-            # 所有地址都失败：尝试使用上一次成功抓取的缓存文件
-            cache_path = os.path.join(OUTPUT_DIR, f"{sid}.json")
+            for origin, g in got:
+                singles.append((s["name"], origin, g))
+            write_json(cache_path, payload)
+            subs.append({"name": s["name"], "url": f"{raw_base}/output/sources/{sid}.json"})
+            entry["ok"] = True
+            ok += 1
+            log(f"      [OK]   {s['name']}  ({entry['kind']}, {entry['sites']} 站)")
+        except Exception as e:  # noqa: BLE001
+            entry["error"] = str(e)[:200]
+            # 全部失败时退回上次成功的缓存，避免聚合文件突然缩水
             if os.path.exists(cache_path):
                 try:
                     with open(cache_path, "r", encoding="utf-8") as f:
                         cached = json.load(f)
-                    if is_valid_tvbox_config(cached):
-                        subscriptions.append(
-                            {"name": name, "url": f"{raw_base}/{sid}.json"}
+                    kind = classify(cached)
+                    if kind == "single":
+                        singles.append((s["name"], s["url"], cached))
+                        subs.append(
+                            {"name": s["name"], "url": f"{raw_base}/output/sources/{sid}.json"}
                         )
-                        fetched.append((sid, name, cached))
-                        entry["ok"] = True
-                        entry["cached"] = True
-                        entry["used_url"] = "(缓存)"
-                        ok_count += 1
-                        saved = True
-                        print(f"[CACHE] {name}  使用上次缓存配置")
+                        entry.update(
+                            ok=True, cached=True, kind="single",
+                            sites=len(cached.get("sites") or []),
+                        )
+                        ok += 1
+                        log(f"      [CACH] {s['name']}  -> {entry['error']}")
                 except Exception:
                     pass
-            if not saved:
-                entry["error"] = entry["error"] or "所有地址均失败"
-                print(f"[FAIL] {name}  全部地址失败")
-        status["sources"].append(entry)
+            if not entry["ok"]:
+                log(f"      [FAIL] {s['name']}  -> {entry['error']}")
+        status_sources.append(entry)
+        time.sleep(delay)
 
-        # 源之间稍作间隔，避免集中请求被限流
-        time.sleep(SOURCE_INTERVAL)
-
-    # 生成多仓订阅文件（影视仓"订阅/多仓"格式）
-    sub_path = os.path.join(OUTPUT_DIR, "多仓订阅.json")
-    with open(sub_path, "w", encoding="utf-8") as f:
-        json.dump({"urls": subscriptions}, f, ensure_ascii=False, indent=2)
-
-    # 生成聚合单仓文件（把所有成功源的 sites/lives/parses 合并成一个单仓）
-    merged = merge_configs(fetched)
-    merged_path = os.path.join(OUTPUT_DIR, "单仓聚合.json")
-    if merged is not None:
-        with open(merged_path, "w", encoding="utf-8") as f:
-            json.dump(merged, f, ensure_ascii=False, indent=2)
-        print(f"聚合单仓：{merged_path}（共 {len(merged.get('sites', []))} 个站点）")
-
-    # 生成更新状态文件（时间取全部抓取完成之后）
-    status["updated_at"] = datetime.datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S")
-    with open(os.path.join(OUTPUT_DIR, "status.json"), "w", encoding="utf-8") as f:
-        json.dump(status, f, ensure_ascii=False, indent=2)
-
-    # 生成 shields 徽章并更新 README 状态表
-    total = len(cfg.get("sources", []))
-    write_badge(ok_count, total)
-    update_readme(status, ok_count, total)
-
-    print("\n" + "=" * 50)
-    print(f"本次更新：{ok_count}/{total} 个源成功")
-    print(f"多仓订阅：{sub_path}")
-    if ok_count == 0:
-        print("没有任何源更新成功，返回非 0 退出码。")
+    # ---------- 聚合输出 ----------
+    log("[3/3] 生成聚合配置")
+    merged = merge_single(singles, max_sites)
+    if merged is None:
+        log("!! 没有任何可用配置，保留上一版 output/tvbox.json 不变")
         return 1
-    return 0
+
+    write_json(os.path.join(OUTPUT_DIR, "tvbox.json"), merged)
+    write_json(os.path.join(OUTPUT_DIR, "subscription.json"), {"urls": subs})
+
+    tz = datetime.timezone(datetime.timedelta(hours=8))
+    now = datetime.datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S")
+    status = {
+        "updated_at": now,
+        "page_url": page_url,
+        "repo": repo,
+        "scraped": len(scraped),
+        "attempted": len(targets),
+        "ok": ok,
+        "sources_merged": len(singles),
+        "total_sites": len(merged["sites"]),
+        "sources": status_sources,
+    }
+    write_json(os.path.join(OUTPUT_DIR, "sources.json"), status_sources)
+    write_json(os.path.join(OUTPUT_DIR, "status.json"), status)
+    write_badge(ok, len(targets))
+    update_readme(status)
+
+    log("=" * 56)
+    log(f"可用接口：{ok}/{len(targets)}")
+    log(f"聚合单仓：output/tvbox.json（{len(merged['sites'])} 个站点）")
+    log(f"多仓订阅：output/subscription.json（{len(subs)} 条）")
+    log("=" * 56)
+    return 0 if ok > 0 else 1
 
 
 if __name__ == "__main__":
