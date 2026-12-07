@@ -9705,7 +9705,7 @@
     },
     {
       "key": "点我切源",
-      "name": "片单┃ <Fix AI>",
+      "name": "片单┃ <修复嘟嘟>",
       "type": 3,
       "api": "csp_DouDouGuard",
       "indexs": 1,
@@ -10435,7 +10435,7 @@
     },
     {
       "key": "Doubanaaaa",
-      "name": "🐮【更新日期:20261206】🐮",
+      "name": "🐮【更新日期:20261207】🐮",
       "type": 3,
       "api": "csp_NewDouBanGuard",
       "indexs": 1,
@@ -11906,7 +11906,7 @@
         ],
         "url_key": "csp_wogg1",
         "threadinfo": {
-          "chunksize": 285,
+          "chunksize": 287,
           "threads": 16
         }
       }
@@ -11925,7 +11925,7 @@
         ],
         "url_key": "woog2",
         "threadinfo": {
-          "chunksize": 229,
+          "chunksize": 276,
           "threads": 16
         }
       }
@@ -13005,7 +13005,7 @@
     {
       "name": "tv",
       "type": 0,
-      "url": "https://tv.nxog.top/m/tv/没了?ou=4b6",
+      "url": "https://tv.nxog.top/m/tv/没了?ou=4b7",
       "logo": "https://cdn.jsdmirror.com/gh/fanmingming/live@main/tv/{name}.png",
       "playerType": 2,
       "timeout": 10

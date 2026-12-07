@@ -36,9 +36,23 @@
     "hidden": false,
     "kind": "single",
     "ok": true,
-    "cached": false,
+    "cached": true,
     "sites": 124,
-    "error": null,
+    "error": "403 Client Error:  for url: https://15318.kstore.space/easytv.jpg",
+    "excluded": null
+  },
+  {
+    "id": "iy-51ae47c0",
+    "name": "天神IY",
+    "desc": "较多4K、蓝光的线路源可选，弹幕较多",
+    "thanks": "🎖️ 由硬友 达文西 热心分享",
+    "url": "https://15889.kstore.space/yi.json",
+    "hidden": false,
+    "kind": null,
+    "ok": false,
+    "cached": false,
+    "sites": 0,
+    "error": "返回十六进制加密数据，不是明文配置",
     "excluded": null
   },
   {
