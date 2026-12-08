@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-07 17:37:29",
+  "updated_at": "2026-12-08 10:54:04",
   "page_url": "https://yinghezhinan.com/yingshicang-jiekou/",
   "repo": "dfdg881/tvbox-ysc-config",
   "scraped": 26,
   "attempted": 23,
   "ok": 16,
   "sources_merged": 20,
-  "total_sites": 937,
+  "total_sites": 936,
   "exclude": {
     "mode": "skip",
     "names": [
@@ -266,7 +266,7 @@
       "kind": "single",
       "ok": true,
       "cached": false,
-      "sites": 98,
+      "sites": 97,
       "error": null,
       "excluded": null
     },

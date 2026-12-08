@@ -10435,7 +10435,7 @@
     },
     {
       "key": "Doubanaaaa",
-      "name": "🐮【更新日期:20261207】🐮",
+      "name": "🐮【更新日期:20261208】🐮",
       "type": 3,
       "api": "csp_NewDouBanGuard",
       "indexs": 1,
@@ -10838,14 +10838,6 @@
       "name": "🐳斗鱼┃直播🐳",
       "type": 3,
       "api": "csp_LiveAiDouYuGuard",
-      "searchable": 1,
-      "changeable": 0
-    },
-    {
-      "key": "LiveAiBiLi",
-      "name": "🅱️哔哩┃直播🅱️",
-      "type": 3,
-      "api": "csp_LiveAiBiLiGuard",
       "searchable": 1,
       "changeable": 0
     },
@@ -11906,7 +11898,7 @@
         ],
         "url_key": "csp_wogg1",
         "threadinfo": {
-          "chunksize": 287,
+          "chunksize": 209,
           "threads": 16
         }
       }
@@ -11925,7 +11917,7 @@
         ],
         "url_key": "woog2",
         "threadinfo": {
-          "chunksize": 276,
+          "chunksize": 200,
           "threads": 16
         }
       }
@@ -13005,7 +12997,7 @@
     {
       "name": "tv",
       "type": 0,
-      "url": "https://tv.nxog.top/m/tv/没了?ou=4b7",
+      "url": "https://tv.nxog.top/m/tv/没了?ou=4b8",
       "logo": "https://cdn.jsdmirror.com/gh/fanmingming/live@main/tv/{name}.png",
       "playerType": 2,
       "timeout": 10
@@ -15550,5 +15542,5 @@
     "feiyun",
     "飞云"
   ],
-  "warningText": "本配置由 20 个公开接口自动聚合生成（共 937 个站点），仅供学习交流，请勿商用。数据来源：萤河指南影视仓接口页"
+  "warningText": "本配置由 20 个公开接口自动聚合生成（共 936 个站点），仅供学习交流，请勿商用。数据来源：萤河指南影视仓接口页"
 }
