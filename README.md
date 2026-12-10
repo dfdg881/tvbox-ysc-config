@@ -12,7 +12,7 @@
 ## 一、源可用性状态
 
 <!-- STATUS_START -->
-> 🔄 最近更新：2026-12-08 10:54:04（北京时间） · 可用 **16/23** · 聚合站点 **936** 个
+> 🔄 最近更新：2026-12-10 23:12:40（北京时间） · 可用 **16/23** · 聚合站点 **1030** 个
 
 | 接口名称 | 类型 | 状态 | 地址 |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@
 | easytv | 单仓 | 📦 缓存 | `https://15318.kstore.space/easytv.jpg` |
 | 天神IY | - | ❌ 失效 | `https://15889.kstore.space/yi.json` |
 | 摸鱼儿 | 单仓 | ✅ 可用 | `http://fish.y456y.com` |
-| 摸鱼儿-备选 | 单仓 | ✅ 可用 | `https://6800.kstore.vip/fish.json` |
+| 摸鱼儿-备选 | 单仓 | 📦 缓存 | `https://6800.kstore.vip/fish.json` |
 | 欧歌 | 单仓 | ✅ 可用 | `https://play.iptv365.org/欧歌/api.json` |
 | 宝盒 | 单仓 | ✅ 可用 | `http://宝盒接口.top` |
 | 嗷呜 | 单仓 | ✅ 可用 | `http://itv666.cc/aowu/config.webp` |
