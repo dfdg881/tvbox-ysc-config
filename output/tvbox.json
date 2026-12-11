@@ -12947,7 +12947,7 @@
         ],
         "url_key": "woog2",
         "threadinfo": {
-          "chunksize": 232,
+          "chunksize": 218,
           "threads": 16
         }
       }
@@ -14059,7 +14059,7 @@
     {
       "name": "tv",
       "type": 0,
-      "url": "https://tv.nxog.top/m/tv/没了?ou=4ba",
+      "url": "https://tv.nxog.top/m/tv/没了?ou=4bb",
       "logo": "https://cdn.jsdmirror.com/gh/fanmingming/live@main/tv/{name}.png",
       "playerType": 2,
       "timeout": 10
