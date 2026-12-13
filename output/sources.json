@@ -65,7 +65,7 @@
     "kind": "single",
     "ok": true,
     "cached": false,
-    "sites": 104,
+    "sites": 99,
     "error": null,
     "excluded": null
   },
@@ -78,9 +78,9 @@
     "hidden": false,
     "kind": "single",
     "ok": true,
-    "cached": true,
-    "sites": 104,
-    "error": "401 Client Error:  for url: https://6800.kstore.vip/fish.json",
+    "cached": false,
+    "sites": 99,
+    "error": null,
     "excluded": null
   },
   {
@@ -121,7 +121,7 @@
     "kind": "single",
     "ok": true,
     "cached": false,
-    "sites": 86,
+    "sites": 87,
     "error": null,
     "excluded": null
   },
@@ -272,11 +272,11 @@
     "thanks": "🎖️ 由硬友 厉飞雨 热心分享",
     "url": "https://xn--cnq85d.52011.top/a?id=1",
     "hidden": false,
-    "kind": null,
+    "kind": "multi-expanded",
     "ok": false,
     "cached": false,
     "sites": 0,
-    "error": "HTTPSConnectionPool(host='xn--cnq85d.52011.top', port=443): Max retries exceeded with url: /a?id=1 (Caused by NameResolutionError(\"HTTPSConnection(host='xn--cnq85d.52011.top', port=443): Failed to res",
+    "error": "多仓展开后没有可用子仓",
     "excluded": null
   },
   {
@@ -317,7 +317,7 @@
     "kind": "multi-expanded",
     "ok": true,
     "cached": false,
-    "sites": 209,
+    "sites": 204,
     "error": null,
     "excluded": null
   }
