@@ -1709,6 +1709,21 @@
       "searchable": 1
     },
     {
+      "key": "HonHon",
+      "name": "🍅┆红红┆短剧",
+      "type": 3,
+      "api": "csp_HonHon",
+      "searchable": 1,
+      "quickSearch": 1,
+      "genre": "shortdrama",
+      "filterable": 1,
+      "changeable": 0,
+      "ext": {
+        "host": "https://honhon.wya6.com",
+        "quality": "1080p"
+      }
+    },
+    {
       "key": "bili",
       "name": "🎨┆笔触┆琉璃",
       "type": 3,
@@ -2365,21 +2380,6 @@
       "searchable": 1,
       "filterable": 1,
       "changeable": 1
-    },
-    {
-      "key": "HonHon",
-      "name": "🍅┆红红┆短剧",
-      "type": 3,
-      "api": "csp_HonHon",
-      "searchable": 1,
-      "quickSearch": 1,
-      "genre": "shortdrama",
-      "filterable": 1,
-      "changeable": 0,
-      "ext": {
-        "host": "https://honhon.wya6.com",
-        "quality": "1080p"
-      }
     },
     {
       "key": "DJHub",
@@ -12986,7 +12986,7 @@
         ],
         "url_key": "woog2",
         "threadinfo": {
-          "chunksize": 270,
+          "chunksize": 267,
           "threads": 16
         }
       }
@@ -14098,7 +14098,7 @@
     {
       "name": "tv",
       "type": 0,
-      "url": "https://tv.nxog.top/m/tv/没了?ou=4bd",
+      "url": "https://tv.nxog.top/m/tv/没了?ou=4be",
       "logo": "https://cdn.jsdmirror.com/gh/fanmingming/live@main/tv/{name}.png",
       "playerType": 2,
       "timeout": 10
