@@ -11439,7 +11439,7 @@
     },
     {
       "key": "Doubanaaaa",
-      "name": "🐮【更新日期:20261215】🐮",
+      "name": "🐮【更新日期:20261217】🐮",
       "type": 3,
       "api": "csp_NewDouBanGuard",
       "indexs": 1,
@@ -12902,7 +12902,7 @@
         ],
         "url_key": "woog2",
         "threadinfo": {
-          "chunksize": 293,
+          "chunksize": 209,
           "threads": 16
         }
       }
@@ -13982,7 +13982,7 @@
     {
       "name": "tv",
       "type": 0,
-      "url": "https://tv.nxog.top/m/tv/没了?ou=4c0",
+      "url": "https://tv.nxog.top/m/tv/没了?ou=4c1",
       "logo": "https://cdn.jsdmirror.com/gh/fanmingming/live@main/tv/{name}.png",
       "playerType": 2,
       "timeout": 10
