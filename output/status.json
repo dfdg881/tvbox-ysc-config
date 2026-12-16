@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-14 16:35:56",
+  "updated_at": "2026-12-16 20:15:21",
   "page_url": "https://yinghezhinan.com/yingshicang-jiekou/",
   "repo": "dfdg881/tvbox-ysc-config",
   "scraped": 26,
   "attempted": 23,
   "ok": 16,
   "sources_merged": 20,
-  "total_sites": 1032,
+  "total_sites": 1029,
   "exclude": {
     "mode": "skip",
     "names": [
@@ -29,7 +29,7 @@
       "ok": false,
       "cached": false,
       "sites": 0,
-      "error": "返回十六进制加密数据，不是明文配置",
+      "error": "HTTPConnectionPool(host='hb.xn--yet24tmq1a.site', port=25252): Max retries exceeded with url: /%E4%BB%85%E4%BE%9B%E6%B5%8B%E8%AF%95 (Caused by ConnectTimeoutError(<HTTPConnection(host='hb.xn--yet24tmq",
       "excluded": null
     },
     {
@@ -84,7 +84,7 @@
       "kind": "single",
       "ok": true,
       "cached": false,
-      "sites": 99,
+      "sites": 101,
       "error": null,
       "excluded": null
     },
@@ -98,7 +98,7 @@
       "kind": "single",
       "ok": true,
       "cached": false,
-      "sites": 99,
+      "sites": 101,
       "error": null,
       "excluded": null
     },
@@ -126,7 +126,7 @@
       "kind": "single",
       "ok": true,
       "cached": false,
-      "sites": 77,
+      "sites": 70,
       "error": null,
       "excluded": null
     },
@@ -140,7 +140,7 @@
       "kind": "single",
       "ok": true,
       "cached": false,
-      "sites": 87,
+      "sites": 88,
       "error": null,
       "excluded": null
     },
@@ -291,11 +291,11 @@
       "thanks": "🎖️ 由硬友 厉飞雨 热心分享",
       "url": "https://xn--cnq85d.52011.top/a?id=1",
       "hidden": false,
-      "kind": null,
+      "kind": "multi-expanded",
       "ok": false,
       "cached": false,
       "sites": 0,
-      "error": "HTTPSConnectionPool(host='xn--cnq85d.52011.top', port=443): Max retries exceeded with url: /a?id=1 (Caused by NameResolutionError(\"HTTPSConnection(host='xn--cnq85d.52011.top', port=443): Failed to res",
+      "error": "多仓展开后没有可用子仓",
       "excluded": null
     },
     {
@@ -336,7 +336,7 @@
       "kind": "multi-expanded",
       "ok": true,
       "cached": false,
-      "sites": 204,
+      "sites": 206,
       "error": null,
       "excluded": null
     }
