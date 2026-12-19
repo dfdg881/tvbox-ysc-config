@@ -11424,7 +11424,7 @@
     },
     {
       "key": "Doubanaaaa",
-      "name": "🐮【更新日期:20261218】🐮",
+      "name": "🐮【更新日期:20261219】🐮",
       "type": 3,
       "api": "csp_NewDouBanGuard",
       "indexs": 1,
@@ -12908,7 +12908,7 @@
         ],
         "url_key": "woog2",
         "threadinfo": {
-          "chunksize": 296,
+          "chunksize": 240,
           "threads": 16
         }
       }
