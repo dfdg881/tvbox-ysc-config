@@ -272,11 +272,11 @@
     "thanks": "🎖️ 由硬友 厉飞雨 热心分享",
     "url": "https://xn--cnq85d.52011.top/a?id=1",
     "hidden": false,
-    "kind": "multi-expanded",
+    "kind": null,
     "ok": false,
     "cached": false,
     "sites": 0,
-    "error": "多仓展开后没有可用子仓",
+    "error": "HTTPSConnectionPool(host='xn--cnq85d.52011.top', port=443): Max retries exceeded with url: /a?id=1 (Caused by NameResolutionError(\"HTTPSConnection(host='xn--cnq85d.52011.top', port=443): Failed to res",
     "excluded": null
   },
   {
