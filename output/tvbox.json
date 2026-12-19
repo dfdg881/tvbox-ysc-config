@@ -10709,7 +10709,7 @@
     },
     {
       "key": "点我切源",
-      "name": "片单┃ <修复所有>",
+      "name": "片单┃ <Fix夸父AI瓜子看球>",
       "type": 3,
       "api": "csp_DouDouGuard",
       "indexs": 1,
@@ -10731,15 +10731,6 @@
       "ext": {
         "Cloud-drive": "tvfan/Cloud-drive.txt"
       }
-    },
-    {
-      "key": "s11_YGP",
-      "name": "🚀荐影┃预告片",
-      "type": 3,
-      "api": "csp_YGPGuard",
-      "searchable": 0,
-      "quickSearch": 0,
-      "changeable": 0
     },
     {
       "key": "alllive",
@@ -10784,6 +10775,15 @@
         "ratio": 1.597
       },
       "ext": {}
+    },
+    {
+      "key": "AiDj",
+      "name": "❤️AI剧┃弹幕",
+      "type": 3,
+      "api": "csp_AiDjGuard",
+      "quickSearch": 0,
+      "searchable": 1,
+      "changeable": 0
     },
     {
       "key": "seed",
@@ -10970,21 +10970,6 @@
       "changeable": 1
     },
     {
-      "key": "AiDj",
-      "name": "❤️AI剧┃弹幕",
-      "type": 3,
-      "api": "csp_AiDjGuard",
-      "ext": {
-        "type": "video",
-        "name": "短剧",
-        "danMu": false
-      },
-      "indexs": 0,
-      "quickSearch": 1,
-      "searchable": 1,
-      "changeable": 0
-    },
-    {
       "key": "s11_新6V",
       "name": "🧲新6V┃磁力",
       "type": 3,
@@ -11006,10 +10991,10 @@
       "changeable": 1
     },
     {
-      "key": "看球",
-      "name": "⚽八八┃看球",
+      "key": "九五",
+      "name": "⚽九五┃看球",
       "type": 3,
-      "api": "csp_KanqiuGuard",
+      "api": "csp_K9580Guard",
       "timeout": 10,
       "searchable": 0,
       "changeable": 0,
@@ -11439,7 +11424,7 @@
     },
     {
       "key": "Doubanaaaa",
-      "name": "🐮【更新日期:20261217】🐮",
+      "name": "🐮【更新日期:20261218】🐮",
       "type": 3,
       "api": "csp_NewDouBanGuard",
       "indexs": 1,
@@ -12826,6 +12811,15 @@
       "ext": "http://xhztv.top/xhz/sub/少儿教育.json"
     },
     {
+      "key": "s15_YGP",
+      "name": "🚀荐影┃预告片",
+      "type": 3,
+      "api": "csp_YGPGuard",
+      "searchable": 0,
+      "quickSearch": 0,
+      "changeable": 0
+    },
+    {
       "key": "s15_奥特",
       "name": "🏝奥特┃多线",
       "type": 3,
@@ -12834,6 +12828,18 @@
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1
+    },
+    {
+      "key": "看球",
+      "name": "⚽八八┃看球",
+      "type": 3,
+      "api": "csp_KanqiuGuard",
+      "timeout": 10,
+      "searchable": 0,
+      "changeable": 0,
+      "style": {
+        "type": "list"
+      }
     },
     {
       "key": "s15_虎牙js",
@@ -12902,7 +12908,7 @@
         ],
         "url_key": "woog2",
         "threadinfo": {
-          "chunksize": 209,
+          "chunksize": 296,
           "threads": 16
         }
       }
@@ -13923,6 +13929,12 @@
       ]
     },
     {
+      "name": "Supprise",
+      "type": 0,
+      "url": "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt",
+      "playerType": 2
+    },
+    {
       "name": "Kimentanm",
       "type": 0,
       "url": "https://ghproxy.net/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
@@ -13982,7 +13994,7 @@
     {
       "name": "tv",
       "type": 0,
-      "url": "https://tv.nxog.top/m/tv/没了?ou=4c1",
+      "url": "https://tv.nxog.top/m/tv/没了?ou=4c3",
       "logo": "https://cdn.jsdmirror.com/gh/fanmingming/live@main/tv/{name}.png",
       "playerType": 2,
       "timeout": 10
@@ -16551,5 +16563,5 @@
     "feiyun",
     "飞云"
   ],
-  "warningText": "本配置由 20 个公开接口自动聚合生成（共 1029 个站点），仅供学习交流，请勿商用。数据来源：萤河指南影视仓接口页"
+  "warningText": "本配置由 20 个公开接口自动聚合生成（共 1030 个站点），仅供学习交流，请勿商用。数据来源：萤河指南影视仓接口页"
 }
