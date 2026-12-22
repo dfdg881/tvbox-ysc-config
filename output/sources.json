@@ -1,5 +1,19 @@
 [
   {
+    "id": "src-1a5c4eca",
+    "name": "南风",
+    "desc": "较多免登录4K线路，推荐",
+    "thanks": "🎖️ 由硬友 达文西 热心分享",
+    "url": "https://gh-proxy.org/https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
+    "hidden": false,
+    "kind": null,
+    "ok": false,
+    "cached": false,
+    "sites": 0,
+    "error": "返回十六进制加密数据，不是明文配置",
+    "excluded": null
+  },
+  {
     "id": "src-ca8b1418",
     "name": "小虎斑",
     "desc": "常规线路，推荐剧圈、橘汁、布布等线路",
@@ -84,6 +98,34 @@
     "excluded": null
   },
   {
+    "id": "src-2c335ea7",
+    "name": "小米",
+    "desc": "混合线路",
+    "thanks": "🎖️ 由硬友 达文西 热心分享",
+    "url": "https://gh-proxy.org/https://raw.githubusercontent.com/ggrrttyyiii/CatVodSpider/refs/heads/main/json/demo.json",
+    "hidden": false,
+    "kind": "single",
+    "ok": true,
+    "cached": false,
+    "sites": 49,
+    "error": null,
+    "excluded": null
+  },
+  {
+    "id": "src-b88bfde1",
+    "name": "小米-备选",
+    "desc": "混合线路",
+    "thanks": "🎖️ 由硬友 达文西 热心分享",
+    "url": "https://gh.dpik.top/https://raw.githubusercontent.com/ggrrttyyiii/CatVodSpider/refs/heads/main/json/demo.json",
+    "hidden": false,
+    "kind": "single",
+    "ok": true,
+    "cached": false,
+    "sites": 49,
+    "error": null,
+    "excluded": null
+  },
+  {
     "id": "src-22517714",
     "name": "欧歌",
     "desc": "混合线路，推荐瓜子、金牌等线路",
@@ -117,6 +159,20 @@
     "desc": "混合线路，推荐瓜子、金牌、橘汁等线路",
     "thanks": "🎖️ 由硬友 达文西 热心分享",
     "url": "http://itv666.cc/aowu/config.webp",
+    "hidden": false,
+    "kind": "single",
+    "ok": true,
+    "cached": false,
+    "sites": 88,
+    "error": null,
+    "excluded": null
+  },
+  {
+    "id": "src-72715d8d",
+    "name": "嗷呜-备用",
+    "desc": "混合线路，推荐瓜子、金牌、橘汁等线路",
+    "thanks": "🎖️ 由硬友 达文西 热心分享",
+    "url": "http://嗷呜.cc/tv",
     "hidden": false,
     "kind": "single",
     "ok": true,
@@ -247,7 +303,7 @@
     "kind": "single",
     "ok": true,
     "cached": false,
-    "sites": 97,
+    "sites": 98,
     "error": null,
     "excluded": null
   },
@@ -266,17 +322,31 @@
     "excluded": null
   },
   {
+    "id": "src-7c31564b",
+    "name": "蜂蜜哆哆",
+    "desc": "",
+    "thanks": "🎖️ 由硬友 达文西 热心分享",
+    "url": "http://13x.us.ci/duoo.json",
+    "hidden": false,
+    "kind": "multi-expanded",
+    "ok": true,
+    "cached": false,
+    "sites": 853,
+    "error": null,
+    "excluded": null
+  },
+  {
     "id": "src-abbe812c",
     "name": "八仙多仓",
     "desc": "",
     "thanks": "🎖️ 由硬友 厉飞雨 热心分享",
     "url": "https://xn--cnq85d.52011.top/a?id=1",
     "hidden": false,
-    "kind": null,
+    "kind": "multi-expanded",
     "ok": false,
     "cached": false,
     "sites": 0,
-    "error": "HTTPSConnectionPool(host='xn--cnq85d.52011.top', port=443): Max retries exceeded with url: /a?id=1 (Caused by NameResolutionError(\"HTTPSConnection(host='xn--cnq85d.52011.top', port=443): Failed to res",
+    "error": "多仓展开后没有可用子仓",
     "excluded": null
   },
   {

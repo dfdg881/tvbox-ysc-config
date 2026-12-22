@@ -13,6 +13,14 @@
       "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-b55d0228.json"
     },
     {
+      "name": "小米",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-2c335ea7.json"
+    },
+    {
+      "name": "小米-备选",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-b88bfde1.json"
+    },
+    {
       "name": "欧歌",
       "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-22517714.json"
     },
@@ -23,6 +31,10 @@
     {
       "name": "嗷呜",
       "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-1d1c809e.json"
+    },
+    {
+      "name": "嗷呜-备用",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-72715d8d.json"
     },
     {
       "name": "安忆",
@@ -55,6 +67,10 @@
     {
       "name": "小盒子",
       "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-c109b72d.json"
+    },
+    {
+      "name": "蜂蜜哆哆",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-7c31564b.json"
     },
     {
       "name": "挺好多仓",

@@ -12,19 +12,23 @@
 ## 一、源可用性状态
 
 <!-- STATUS_START -->
-> 🔄 最近更新：2026-12-20 05:59:49（北京时间） · 可用 **16/23** · 聚合站点 **1030** 个
+> 🔄 最近更新：2026-12-22 15:27:13（北京时间） · 可用 **20/28** · 聚合站点 **1200** 个
 
 | 接口名称 | 类型 | 状态 | 地址 |
 | --- | --- | --- | --- |
+| 南风 | - | ❌ 失效 | `https://gh-proxy.org/https://raw.githubusercontent.com/yo...` |
 | 小虎斑 | - | ❌ 失效 | `http://hb.小虎斑.site:25252/仅供测试` |
 | 星微 | - | 🚫 已排除 | `https://7337.kstore.vip/xw/测试勿传` |
 | easytv | 单仓 | 📦 缓存 | `https://15318.kstore.space/easytv.jpg` |
 | 天神IY | - | ❌ 失效 | `https://15889.kstore.space/yi.json` |
 | 摸鱼儿 | 单仓 | ✅ 可用 | `http://fish.y456y.com` |
 | 摸鱼儿-备选 | 单仓 | ✅ 可用 | `https://6800.kstore.vip/fish.json` |
+| 小米 | 单仓 | ✅ 可用 | `https://gh-proxy.org/https://raw.githubusercontent.com/gg...` |
+| 小米-备选 | 单仓 | ✅ 可用 | `https://gh.dpik.top/https://raw.githubusercontent.com/ggr...` |
 | 欧歌 | 单仓 | ✅ 可用 | `https://play.iptv365.org/欧歌/api.json` |
 | 宝盒 | 单仓 | ✅ 可用 | `http://宝盒接口.top` |
 | 嗷呜 | 单仓 | ✅ 可用 | `http://itv666.cc/aowu/config.webp` |
+| 嗷呜-备用 | 单仓 | ✅ 可用 | `http://嗷呜.cc/tv` |
 | 安忆 | 单仓 | ✅ 可用 | `https://cnb.cool/ayrjk/tvbox/-/git/raw/main/api.json` |
 | 半糖仙人 | 单仓 | ✅ 可用 | `https://gh-proxy.org/https://raw.githubusercontent.com/ph...` |
 | 二月红 | 单仓 | ✅ 可用 | `https://700sjro44343.vicp.fun/eggp/0211/tv.json` |
@@ -35,7 +39,8 @@
 | 菜妮丝 | 单仓 | ✅ 可用 | `https://tv.xn--yhqu5zs87a.top` |
 | 王二小 | 单仓 | ✅ 可用 | `https://9280.kstore.vip/newwex.json` |
 | 小盒子 | 单仓 | ✅ 可用 | `http://xhztv.top/xhz` |
-| 八仙多仓 | - | ❌ 失效 | `https://xn--cnq85d.52011.top/a?id=1` |
+| 蜂蜜哆哆 | 多仓→单仓 | ✅ 可用 | `http://13x.us.ci/duoo.json` |
+| 八仙多仓 | 多仓→单仓 | ❌ 失效 | `https://xn--cnq85d.52011.top/a?id=1` |
 | 0619多线 | - | ❌ 失效 | `https://15487.kstore.space/0619%E5%A4%9A%E7%BA%BF.txt` |
 | 挺好多仓 | 多仓→单仓 | ✅ 可用 | `http://ztha.top/TVBox/GYCK.json` |
 | 小盒子多仓 | 多仓→单仓 | ✅ 可用 | `http://xhztv.top/dc` |
