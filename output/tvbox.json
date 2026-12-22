@@ -11272,7 +11272,7 @@
     },
     {
       "key": "点我切源",
-      "name": "片单┃ <Fix夸父AI瓜子看球>",
+      "name": "片单┃ <Fix所有>",
       "type": 3,
       "api": "csp_DouDouGuard",
       "indexs": 1,
@@ -16078,7 +16078,7 @@
     {
       "name": "tv",
       "type": 0,
-      "url": "https://tv.nxog.top/m/tv/没了?ou=4c6",
+      "url": "https://tv.nxog.top/m/tv/没了?ou=4c7",
       "logo": "https://cdn.jsdmirror.com/gh/fanmingming/live@main/tv/{name}.png",
       "playerType": 2,
       "timeout": 10
