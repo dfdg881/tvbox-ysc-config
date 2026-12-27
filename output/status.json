@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-25 15:34:10",
+  "updated_at": "2026-12-27 22:25:49",
   "page_url": "https://yinghezhinan.com/yingshicang-jiekou/",
   "repo": "dfdg881/tvbox-ysc-config",
   "scraped": 31,
   "attempted": 28,
   "ok": 20,
-  "sources_merged": 33,
+  "sources_merged": 34,
   "total_sites": 1200,
   "exclude": {
     "mode": "skip",
@@ -69,9 +69,9 @@
       "hidden": false,
       "kind": "single",
       "ok": true,
-      "cached": true,
-      "sites": 124,
-      "error": "403 Client Error:  for url: https://15318.kstore.space/easytv.jpg",
+      "cached": false,
+      "sites": 123,
+      "error": null,
       "excluded": null
     },
     {
@@ -336,7 +336,7 @@
       "kind": "single",
       "ok": true,
       "cached": false,
-      "sites": 54,
+      "sites": 123,
       "error": null,
       "excluded": null
     },
@@ -350,7 +350,7 @@
       "kind": "multi-expanded",
       "ok": true,
       "cached": false,
-      "sites": 853,
+      "sites": 870,
       "error": null,
       "excluded": null
     },
@@ -406,7 +406,7 @@
       "kind": "multi-expanded",
       "ok": true,
       "cached": false,
-      "sites": 182,
+      "sites": 275,
       "error": null,
       "excluded": null
     }
