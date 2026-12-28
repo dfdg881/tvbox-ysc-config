@@ -12,14 +12,14 @@
 ## 一、源可用性状态
 
 <!-- STATUS_START -->
-> 🔄 最近更新：2026-12-28 15:56:09（北京时间） · 可用 **20/28** · 聚合站点 **1200** 个
+> 🔄 最近更新：2026-12-29 07:17:02（北京时间） · 可用 **20/28** · 聚合站点 **1200** 个
 
 | 接口名称 | 类型 | 状态 | 地址 |
 | --- | --- | --- | --- |
 | 南风 | - | ❌ 失效 | `https://gh-proxy.org/https://raw.githubusercontent.com/yo...` |
 | 小虎斑 | - | ❌ 失效 | `http://hb.小虎斑.site:25252/仅供测试` |
 | 星微 | - | 🚫 已排除 | `https://7337.kstore.vip/xw/测试勿传` |
-| easytv | 单仓 | ✅ 可用 | `https://15318.kstore.space/easytv.jpg` |
+| easytv | 单仓 | 📦 缓存 | `https://15318.kstore.space/easytv.jpg` |
 | 天神IY | - | ❌ 失效 | `https://15889.kstore.space/yi.json` |
 | 摸鱼儿 | 单仓 | ✅ 可用 | `http://fish.y456y.com` |
 | 摸鱼儿-备选 | 单仓 | ✅ 可用 | `https://6800.kstore.vip/fish.json` |

@@ -24,7 +24,7 @@
     "ok": false,
     "cached": false,
     "sites": 0,
-    "error": "返回网页内容，不是配置接口",
+    "error": "返回十六进制加密数据，不是明文配置",
     "excluded": null
   },
   {
@@ -50,9 +50,9 @@
     "hidden": false,
     "kind": "single",
     "ok": true,
-    "cached": false,
+    "cached": true,
     "sites": 123,
-    "error": null,
+    "error": "403 Client Error:  for url: https://15318.kstore.space/easytv.jpg",
     "excluded": null
   },
   {
@@ -107,7 +107,7 @@
     "kind": "single",
     "ok": true,
     "cached": false,
-    "sites": 49,
+    "sites": 47,
     "error": null,
     "excluded": null
   },
@@ -121,7 +121,7 @@
     "kind": "single",
     "ok": true,
     "cached": false,
-    "sites": 49,
+    "sites": 47,
     "error": null,
     "excluded": null
   },

@@ -2870,26 +2870,6 @@
       }
     },
     {
-      "key": "AppV7_Fz",
-      "name": "🐷猪猪┃影视",
-      "type": 3,
-      "api": "csp_AppV7",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "AppV7Fz"
-    },
-    {
-      "key": "AppV7_Zjdr",
-      "name": "📺追剧┃影视",
-      "type": 3,
-      "api": "csp_AppV7",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "AppV7Zjdr"
-    },
-    {
       "key": "AppV7_Dsx",
       "name": "📦师兄┃影视",
       "type": 3,
@@ -5651,10 +5631,10 @@
       "changeable": 1
     },
     {
-      "name": "🐱┃新帆┃动漫",
-      "key": "DMxifan",
+      "name": "🐱┃次元┃动漫",
+      "key": "DMcyc",
       "type": 3,
-      "api": "csp_DMxifanAmns",
+      "api": "csp_DMcycAmns",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1
@@ -10603,6 +10583,16 @@
       "filterable": 1
     },
     {
+      "name": "🐱┃新帆┃动漫",
+      "key": "DMxifan",
+      "type": 3,
+      "api": "csp_DMxifanAmns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "jar": "https://nos.netease.com/vcloud-statistic/nrtc/afff07ba-f997-427e-a4af-f4ccad891f78.png;md5;ae34b27a6f05ce1dbc413f1615ab1960"
+    },
+    {
       "name": "🔆┃橘汁┃快速",
       "key": "Juzhi",
       "type": 3,
@@ -15447,6 +15437,13 @@
       "name": "糖豆|网站",
       "type": 3,
       "api": "csp_HBTangDouCAT"
+    },
+    {
+      "key": "静月",
+      "name": "养生|网站",
+      "type": 3,
+      "api": "./lib/drpy2.min.js",
+      "ext": "./lib/养生.js"
     }
   ],
   "lives": [
@@ -16107,7 +16104,7 @@
     {
       "name": "tv",
       "type": 0,
-      "url": "https://tv.nxog.top/m/tv/没了?ou=4cc",
+      "url": "https://tv.nxog.top/m/tv/没了?ou=4cd",
       "logo": "https://cdn.jsdmirror.com/gh/fanmingming/live@main/tv/{name}.png",
       "playerType": 2,
       "timeout": 10
