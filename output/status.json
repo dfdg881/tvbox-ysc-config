@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27 22:25:49",
+  "updated_at": "2026-12-28 15:56:09",
   "page_url": "https://yinghezhinan.com/yingshicang-jiekou/",
   "repo": "dfdg881/tvbox-ysc-config",
   "scraped": 31,
@@ -43,7 +43,7 @@
       "ok": false,
       "cached": false,
       "sites": 0,
-      "error": "返回十六进制加密数据，不是明文配置",
+      "error": "返回网页内容，不是配置接口",
       "excluded": null
     },
     {
@@ -98,7 +98,7 @@
       "kind": "single",
       "ok": true,
       "cached": false,
-      "sites": 101,
+      "sites": 100,
       "error": null,
       "excluded": null
     },
@@ -112,7 +112,7 @@
       "kind": "single",
       "ok": true,
       "cached": false,
-      "sites": 101,
+      "sites": 100,
       "error": null,
       "excluded": null
     },
@@ -406,7 +406,7 @@
       "kind": "multi-expanded",
       "ok": true,
       "cached": false,
-      "sites": 275,
+      "sites": 274,
       "error": null,
       "excluded": null
     }
