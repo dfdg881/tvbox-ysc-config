@@ -29,14 +29,6 @@
       "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-941960c4.json"
     },
     {
-      "name": "嗷呜",
-      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-1d1c809e.json"
-    },
-    {
-      "name": "嗷呜-备用",
-      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-72715d8d.json"
-    },
-    {
       "name": "安忆",
       "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-8f7dc447.json"
     },
@@ -55,6 +47,10 @@
     {
       "name": "饭太硬",
       "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-5044dc92.json"
+    },
+    {
+      "name": "肥猫",
+      "url": "https://raw.githubusercontent.com/dfdg881/tvbox-ysc-config/main/output/sources/src-82cf1022.json"
     },
     {
       "name": "菜妮丝",

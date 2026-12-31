@@ -78,9 +78,9 @@
     "hidden": false,
     "kind": "single",
     "ok": true,
-    "cached": false,
+    "cached": true,
     "sites": 100,
-    "error": null,
+    "error": "504 Server Error: Gateway Time-out for url: http://fish.y456y.com/",
     "excluded": null
   },
   {
@@ -154,34 +154,6 @@
     "excluded": null
   },
   {
-    "id": "src-1d1c809e",
-    "name": "嗷呜",
-    "desc": "混合线路，推荐瓜子、金牌、橘汁等线路",
-    "thanks": "🎖️ 由硬友 达文西 热心分享",
-    "url": "http://itv666.cc/aowu/config.webp",
-    "hidden": false,
-    "kind": "single",
-    "ok": true,
-    "cached": false,
-    "sites": 88,
-    "error": null,
-    "excluded": null
-  },
-  {
-    "id": "src-72715d8d",
-    "name": "嗷呜-备用",
-    "desc": "混合线路，推荐瓜子、金牌、橘汁等线路",
-    "thanks": "🎖️ 由硬友 达文西 热心分享",
-    "url": "http://嗷呜.cc/tv",
-    "hidden": false,
-    "kind": "single",
-    "ok": true,
-    "cached": false,
-    "sites": 88,
-    "error": null,
-    "excluded": null
-  },
-  {
     "id": "src-8f7dc447",
     "name": "安忆",
     "desc": "混合线路，推荐瓜子、金牌、腾爱优等线路",
@@ -248,6 +220,20 @@
     "ok": true,
     "cached": false,
     "sites": 49,
+    "error": null,
+    "excluded": null
+  },
+  {
+    "id": "src-82cf1022",
+    "name": "肥猫",
+    "desc": "混合线路，推荐肥猫、瓜子、金牌等线路",
+    "thanks": "🎖️ 由硬友 牛乳糕 热心分享",
+    "url": "http://肥猫.net/",
+    "hidden": false,
+    "kind": "single",
+    "ok": true,
+    "cached": false,
+    "sites": 43,
     "error": null,
     "excluded": null
   },
@@ -331,7 +317,7 @@
     "kind": "multi-expanded",
     "ok": true,
     "cached": false,
-    "sites": 870,
+    "sites": 1022,
     "error": null,
     "excluded": null
   },
@@ -342,25 +328,11 @@
     "thanks": "🎖️ 由硬友 厉飞雨 热心分享",
     "url": "https://xn--cnq85d.52011.top/a?id=1",
     "hidden": false,
-    "kind": "multi-expanded",
-    "ok": false,
-    "cached": false,
-    "sites": 0,
-    "error": "多仓展开后没有可用子仓",
-    "excluded": null
-  },
-  {
-    "id": "0619-17b124da",
-    "name": "0619多线",
-    "desc": "",
-    "thanks": "🎖️ 由硬友 厉飞雨 热心分享",
-    "url": "https://15487.kstore.space/0619%E5%A4%9A%E7%BA%BF.txt",
-    "hidden": false,
     "kind": null,
     "ok": false,
     "cached": false,
     "sites": 0,
-    "error": "401 Client Error:  for url: https://15487.kstore.space/0619%E5%A4%9A%E7%BA%BF.txt",
+    "error": "HTTPSConnectionPool(host='xn--cnq85d.52011.top', port=443): Max retries exceeded with url: /a?id=1 (Caused by NameResolutionError(\"HTTPSConnection(host='xn--cnq85d.52011.top', port=443): Failed to res",
     "excluded": null
   },
   {
