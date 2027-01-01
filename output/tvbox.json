@@ -4655,7 +4655,22 @@
       "key": "pan-cfg",
       "name": "⚙️网盘影视",
       "type": 3,
-      "api": "https://mzrjk.top/tvbox-js/spider.js?v=20270101a",
+      "api": "https://mzrjk.top/tvbox-js/spider.js?v=20270101b",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 0,
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "ext": "{\"api\":\"https://mzrjk.top/tvbox-js\"}"
+    },
+    {
+      "key": "pan-oss",
+      "name": "网盘扫码2",
+      "type": 3,
+      "api": "https://tvbox-bind-vid.oss-cn-hangzhou.aliyuncs.com/js/spider.js?v=20270101b",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0,
@@ -15501,12 +15516,6 @@
       "type": 3,
       "api": "csp_HBXinShiXunCAT",
       "ext": "{\"name\":\"文才\",\"host\":\"https://www.sizhengxt.com\"}"
-    },
-    {
-      "key": "huangya",
-      "name": "黄鸭|软件",
-      "type": 3,
-      "api": "csp_HBHuangYaCAT"
     }
   ],
   "lives": [
@@ -16205,7 +16214,7 @@
     {
       "name": "tv",
       "type": 0,
-      "url": "https://tv.nxog.top/m/tv/没了?ou=65",
+      "url": "https://tv.nxog.top/m/tv/没了?ou=66",
       "logo": "https://cdn.jsdmirror.com/gh/fanmingming/live@main/tv/{name}.png",
       "playerType": 2,
       "timeout": 10
